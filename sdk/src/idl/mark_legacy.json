@@ -1,0 +1,3205 @@
+{
+  "address": "5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt",
+  "metadata": {
+    "name": "mark",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Mark: talk is cheap, calls aren't. Trustless resolver for pm-AMM prediction markets."
+  },
+  "instructions": [
+    {
+      "name": "launch_call",
+      "docs": [
+        "Create a pm-AMM market whose only authority is a Mark PDA bound to an immutable rule."
+      ],
+      "discriminator": [
+        49,
+        219,
+        177,
+        53,
+        70,
+        4,
+        82,
+        80
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth",
+          "writable": true
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint",
+          "docs": [
+            "Allowlisted: only the cluster's USDC (audit M3)."
+          ]
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "yes_metadata",
+          "writable": true
+        },
+        {
+          "name": "no_metadata",
+          "writable": true
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "pm_amm_program"
+        },
+        {
+          "name": "system_program"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "rent"
+        },
+        {
+          "name": "launchpad_curve",
+          "docs": [
+            "Owner, PDA derivation and discriminator are checked in `oracle::load_pump_curve`."
+          ],
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "LaunchCallArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "settle_call",
+      "docs": [
+        "Anyone cranks: resolves the pm-AMM market from the signed price or the graduation flag."
+      ],
+      "discriminator": [
+        58,
+        230,
+        6,
+        58,
+        104,
+        245,
+        154,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone may crank settlement; the outcome comes only from the oracle account or call state."
+          ],
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "oracle",
+          "docs": [
+            "Ignored for launchpad calls, whose result is already fixed by `graduated_at`."
+          ]
+        },
+        {
+          "name": "pm_amm_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "judge_call",
+      "docs": [
+        "A judge named at launch votes YES, NO or VOID; a majority settles the call."
+      ],
+      "discriminator": [
+        22,
+        107,
+        54,
+        103,
+        47,
+        13,
+        5,
+        8
+      ],
+      "accounts": [
+        {
+          "name": "judge",
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "pm_amm_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "vote",
+          "type": {
+            "defined": {
+              "name": "Vote"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "observe_graduation",
+      "docs": [
+        "Anyone records a launchpad graduation before the deadline (only then does it count as YES)."
+      ],
+      "discriminator": [
+        116,
+        141,
+        152,
+        230,
+        20,
+        28,
+        201,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone may record the graduation; the fact comes only from the bonding-curve account."
+          ],
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "launchpad_curve"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "expire_call",
+      "docs": [
+        "Anyone, after the grace period: resolves a still-unsettled call to its launch default."
+      ],
+      "discriminator": [
+        230,
+        51,
+        161,
+        195,
+        205,
+        91,
+        242,
+        129
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone may expire a call once its grace period is over."
+          ],
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "pm_amm_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_call_fees",
+      "docs": [
+        "Pay out the caller's half of the pm-AMM trading fees: 80% to the caller, 20% to the treasury."
+      ],
+      "discriminator": [
+        239,
+        57,
+        213,
+        16,
+        233,
+        227,
+        148,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "call"
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "fee_account",
+          "docs": [
+            "The pm-AMM pays the creator half of every fee into a token account owned by `auth`."
+          ],
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "treasury"
+        },
+        {
+          "name": "treasury_account",
+          "docs": [
+            "Protocol fee account: any collateral token account owned by the treasury PDA."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_config",
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_config",
+      "discriminator": [
+        108,
+        158,
+        154,
+        175,
+        212,
+        98,
+        52,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "ConfigParams"
+            }
+          }
+        },
+        {
+          "name": "new_admin",
+          "type": {
+            "option": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "add_currency",
+      "discriminator": [
+        51,
+        14,
+        112,
+        184,
+        177,
+        15,
+        208,
+        176
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "currency",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CurrencyParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_currency",
+      "discriminator": [
+        101,
+        76,
+        157,
+        119,
+        137,
+        36,
+        227,
+        98
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "currency",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CurrencyParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_market",
+      "discriminator": [
+        103,
+        226,
+        97,
+        235,
+        200,
+        188,
+        251,
+        254
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "currency"
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "token_2022_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "CreateMarketArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "buy",
+      "discriminator": [
+        102,
+        6,
+        61,
+        18,
+        1,
+        218,
+        235,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "trader",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "coin_mint",
+          "writable": true
+        },
+        {
+          "name": "trader_currency",
+          "writable": true
+        },
+        {
+          "name": "trader_coins",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "token_2022_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "Side"
+            }
+          }
+        },
+        {
+          "name": "amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_coins_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "sell",
+      "discriminator": [
+        51,
+        230,
+        133,
+        164,
+        1,
+        127,
+        131,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "trader",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "coin_mint",
+          "writable": true
+        },
+        {
+          "name": "trader_currency",
+          "writable": true
+        },
+        {
+          "name": "trader_coins",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "token_2022_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "Side"
+            }
+          }
+        },
+        {
+          "name": "coins_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_amount_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "settle_price",
+      "discriminator": [
+        99,
+        153,
+        132,
+        136,
+        255,
+        221,
+        148,
+        13
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "oracle",
+          "docs": [
+            "checked in `oracle.rs`. Pass any account (e.g. the market) when not needed."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "finalize_price",
+      "discriminator": [
+        33,
+        253,
+        12,
+        183,
+        210,
+        252,
+        98,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "oracle",
+          "docs": [
+            "checked in `oracle.rs`. Pass any account (e.g. the market) when not needed."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "settle_pump",
+      "discriminator": [
+        205,
+        34,
+        202,
+        134,
+        179,
+        238,
+        26,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "oracle",
+          "docs": [
+            "checked in `oracle.rs`. Pass any account (e.g. the market) when not needed."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "propose",
+      "discriminator": [
+        93,
+        253,
+        82,
+        168,
+        118,
+        33,
+        102,
+        90
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "caller_currency",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "outcome",
+          "type": {
+            "defined": {
+              "name": "Outcome"
+            }
+          }
+        },
+        {
+          "name": "evidence",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "challenge",
+      "discriminator": [
+        16,
+        107,
+        14,
+        39,
+        244,
+        150,
+        81,
+        187
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "caller_currency",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "finalize_proposal",
+      "discriminator": [
+        23,
+        68,
+        51,
+        167,
+        109,
+        173,
+        187,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "proposer_currency",
+          "docs": [
+            "Receives the proposer's bond (or both bonds if the proposer wins the dispute)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "challenger_currency",
+          "docs": [
+            "Receives the challenger's bond back, or both bonds if the challenger wins.",
+            "Omit when there was no challenge."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "currency_token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "tribunal_rule",
+      "discriminator": [
+        147,
+        198,
+        173,
+        107,
+        183,
+        216,
+        95,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "proposer_currency",
+          "docs": [
+            "Receives the proposer's bond (or both bonds if the proposer wins the dispute)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "challenger_currency",
+          "docs": [
+            "Receives the challenger's bond back, or both bonds if the challenger wins.",
+            "Omit when there was no challenge."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "currency_token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "outcome",
+          "type": {
+            "defined": {
+              "name": "Outcome"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute_timeout",
+      "discriminator": [
+        42,
+        235,
+        254,
+        199,
+        0,
+        193,
+        197,
+        133
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "proposer_currency",
+          "docs": [
+            "Receives the proposer's bond (or both bonds if the proposer wins the dispute)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "challenger_currency",
+          "docs": [
+            "Receives the challenger's bond back, or both bonds if the challenger wins.",
+            "Omit when there was no challenge."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "currency_token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "void_stale",
+      "discriminator": [
+        203,
+        244,
+        15,
+        146,
+        222,
+        43,
+        30,
+        226
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "oracle",
+          "docs": [
+            "checked in `oracle.rs`. Pass any account (e.g. the market) when not needed."
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "redeem",
+      "discriminator": [
+        184,
+        12,
+        86,
+        149,
+        70,
+        196,
+        97,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "coin_mint",
+          "writable": true
+        },
+        {
+          "name": "owner_coins",
+          "writable": true
+        },
+        {
+          "name": "owner_currency",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "token_2022_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "Side"
+            }
+          }
+        },
+        {
+          "name": "coins",
+          "type": "u64"
+        },
+        {
+          "name": "close",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "burn_to_ash",
+      "discriminator": [
+        20,
+        114,
+        217,
+        106,
+        84,
+        208,
+        217,
+        41
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "coin_mint",
+          "writable": true
+        },
+        {
+          "name": "owner_coins",
+          "writable": true
+        },
+        {
+          "name": "owner_currency",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "profile",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        },
+        {
+          "name": "token_2022_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "Side"
+            }
+          }
+        },
+        {
+          "name": "coins",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim_creator_fees",
+      "discriminator": [
+        0,
+        23,
+        125,
+        234,
+        156,
+        118,
+        134,
+        89
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_protocol_fees",
+      "discriminator": [
+        34,
+        142,
+        219,
+        112,
+        109,
+        54,
+        133,
+        23
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "currency_mint"
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "pot",
+          "writable": true
+        },
+        {
+          "name": "currency_token_program"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Call",
+      "discriminator": [
+        62,
+        231,
+        169,
+        58,
+        154,
+        150,
+        83,
+        196
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Currency",
+      "discriminator": [
+        191,
+        62,
+        116,
+        219,
+        163,
+        67,
+        229,
+        200
+      ]
+    },
+    {
+      "name": "Market",
+      "discriminator": [
+        219,
+        190,
+        213,
+        55,
+        0,
+        227,
+        198,
+        154
+      ]
+    },
+    {
+      "name": "Profile",
+      "discriminator": [
+        184,
+        101,
+        165,
+        188,
+        95,
+        63,
+        127,
+        188
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Ashed",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "Side"
+              }
+            }
+          },
+          {
+            "name": "coins",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Challenged",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "challenger",
+            "type": "pubkey"
+          },
+          {
+            "name": "bond",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "FeesClaimed",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "to",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "creator",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "MarketCreated",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "currency_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "no_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "question",
+            "type": "string"
+          },
+          {
+            "name": "close_ts",
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "type": "i64"
+          },
+          {
+            "name": "rule_kind",
+            "type": "u8"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Proposed",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "Outcome"
+                }
+              }
+            }
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_ts",
+            "type": "i64"
+          },
+          {
+            "name": "bond",
+            "type": "u64"
+          },
+          {
+            "name": "evidence",
+            "type": "string"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Redeemed",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "Side"
+              }
+            }
+          },
+          {
+            "name": "coins",
+            "type": "u64"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Settled",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "defined": {
+                "name": "Outcome"
+              }
+            }
+          },
+          {
+            "name": "pot_yes",
+            "type": "u64"
+          },
+          {
+            "name": "supply_yes",
+            "type": "u64"
+          },
+          {
+            "name": "pot_no",
+            "type": "u64"
+          },
+          {
+            "name": "supply_no",
+            "type": "u64"
+          },
+          {
+            "name": "burned",
+            "type": "u64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Traded",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "trader",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "Side"
+              }
+            }
+          },
+          {
+            "name": "is_buy",
+            "type": "bool"
+          },
+          {
+            "docs": [
+              "Currency paid in (buy, gross) or received (sell, net)."
+            ],
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "coins",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "yes_c",
+            "type": "u64"
+          },
+          {
+            "name": "yes_t",
+            "type": "u64"
+          },
+          {
+            "name": "no_c",
+            "type": "u64"
+          },
+          {
+            "name": "no_t",
+            "type": "u64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ConfigParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "tribunal",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "creator_share_bps",
+            "type": "u16"
+          },
+          {
+            "name": "bond_bps",
+            "type": "u16"
+          },
+          {
+            "name": "price_window_secs",
+            "type": "i64"
+          },
+          {
+            "name": "price_max_delay_secs",
+            "type": "i64"
+          },
+          {
+            "name": "community_window_secs",
+            "type": "i64"
+          },
+          {
+            "name": "creator_exclusive_secs",
+            "type": "i64"
+          },
+          {
+            "name": "tribunal_timeout_secs",
+            "type": "i64"
+          },
+          {
+            "name": "stale_void_secs",
+            "type": "i64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CurrencyParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "c0",
+            "type": "u64"
+          },
+          {
+            "name": "t0",
+            "type": "u64"
+          },
+          {
+            "name": "min_trade",
+            "type": "u64"
+          },
+          {
+            "name": "min_bond",
+            "type": "u64"
+          },
+          {
+            "name": "burnable",
+            "type": "bool"
+          },
+          {
+            "name": "burn_bps",
+            "type": "u16"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Call",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "caller",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "collateral_mint",
+            "docs": [
+              "The pm-AMM market's collateral; always `COLLATERAL_MINT` of the build."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "rule",
+            "type": {
+              "defined": {
+                "name": "CallRule"
+              }
+            }
+          },
+          {
+            "name": "default_yes",
+            "docs": [
+              "Outcome `expire_call` applies if the rule has not produced a result within `GRACE_SECS`."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "graduated_at",
+            "docs": [
+              "Launchpad: unix time the bonding curve was first observed complete (0 = never)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "votes",
+            "docs": [
+              "Judge votes by slot in `CallRule::Judge::judges`: 0 = none, 1 = NO, 2 = YES, 3 = VOID."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "settled",
+            "type": "bool"
+          },
+          {
+            "name": "yes_won",
+            "type": "bool"
+          },
+          {
+            "name": "expired",
+            "docs": [
+              "True if the result is the launch default applied by `expire_call`."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "auth_bump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallFeesClaimed",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "to_caller",
+            "type": "u64"
+          },
+          {
+            "name": "to_treasury",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "CallLaunched",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "caller",
+            "type": "pubkey"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "default_yes",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "CallRule",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Price",
+            "fields": [
+              {
+                "name": "feed_id",
+                "type": {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                }
+              },
+              {
+                "name": "strike",
+                "type": "i64"
+              },
+              {
+                "name": "strike_expo",
+                "type": "i32"
+              },
+              {
+                "name": "above",
+                "type": "bool"
+              }
+            ]
+          },
+          {
+            "name": "Launchpad",
+            "fields": [
+              {
+                "name": "pump_mint",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "Judge",
+            "fields": [
+              {
+                "name": "judges",
+                "type": {
+                  "array": [
+                    "pubkey",
+                    3
+                  ]
+                }
+              },
+              {
+                "name": "count",
+                "type": "u8"
+              },
+              {
+                "name": "threshold",
+                "type": "u8"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallSettled",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_won",
+            "type": "bool"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          },
+          {
+            "name": "by_default",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "GraduationObserved",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "JudgeVoted",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "judge",
+            "type": "pubkey"
+          },
+          {
+            "name": "vote",
+            "type": {
+              "defined": {
+                "name": "Vote"
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "LaunchCallArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "initial_price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "rule",
+            "type": {
+              "defined": {
+                "name": "CallRule"
+              }
+            }
+          },
+          {
+            "name": "default_yes",
+            "docs": [
+              "Outcome if the rule cannot produce a result within `GRACE_SECS` of the deadline.",
+              "`None` means NO: \"if it can't be proven, it resolves NO\"."
+            ],
+            "type": {
+              "option": "bool"
+            }
+          },
+          {
+            "name": "fund_lamports",
+            "docs": [
+              "Lamports moved into the authority PDA so it can pay rent for the pm-AMM accounts."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vote",
+      "docs": [
+        "A witness's vote. VOID means \"can't tell\": the pm-AMM cannot void a market, so a VOID vote",
+        "counts toward the call's default outcome (NO unless the caller chose YES at launch)."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "No"
+          },
+          {
+            "name": "Yes"
+          },
+          {
+            "name": "Void"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreateMarketArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "nonce_yes",
+            "docs": [
+              "Vanity nonces: coin addresses are PDAs of these numbers (pre-ground to a vanity suffix)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "nonce_no",
+            "type": "u64"
+          },
+          {
+            "name": "question",
+            "type": "string"
+          },
+          {
+            "name": "title",
+            "docs": [
+              "Short title used in the coins' names, e.g. \"SOL above $200 Fri\"."
+            ],
+            "type": "string"
+          },
+          {
+            "name": "ticker",
+            "docs": [
+              "1-6 uppercase letters/digits; coins become YES-<TICKER> and NO-<TICKER>."
+            ],
+            "type": "string"
+          },
+          {
+            "name": "uri_yes",
+            "type": "string"
+          },
+          {
+            "name": "uri_no",
+            "type": "string"
+          },
+          {
+            "name": "close_ts",
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "type": "i64"
+          },
+          {
+            "name": "rule",
+            "type": {
+              "defined": {
+                "name": "Rule"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "docs": [
+        "Global protocol settings. One per deployment."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "docs": [
+              "Wallet that receives the protocol's fee share (fees go to its token account)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "tribunal",
+            "docs": [
+              "Rules on disputed community markets only. Cannot touch price or pump markets."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "docs": [
+              "Total trading fee on every buy and sell, in basis points (100 = 1%)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "creator_share_bps",
+            "docs": [
+              "Creator's share of the fee, in basis points of the fee (5000 = half)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "bond_bps",
+            "docs": [
+              "Proposal bond as a share of the pot, in basis points (500 = 5%)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "price_window_secs",
+            "docs": [
+              "Price markets: seconds during which a closer Pyth update may replace a proposal."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "price_max_delay_secs",
+            "docs": [
+              "Price markets: how long after the reading time a published price still counts."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "community_window_secs",
+            "docs": [
+              "Community markets: challenge window after a proposal."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "creator_exclusive_secs",
+            "docs": [
+              "Community markets: creator-only proposal period after the settle time."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "tribunal_timeout_secs",
+            "docs": [
+              "Disputes the Tribunal leaves unruled for this long become VOID."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "stale_void_secs",
+            "docs": [
+              "Markets nobody settles for this long after the settle time can be voided by anyone."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "paused",
+            "docs": [
+              "Blocks new markets and new buys. Never blocks sells, settlement or redemption."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Currency",
+      "docs": [
+        "An approved betting currency and its curve profile."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "decimals",
+            "type": "u8"
+          },
+          {
+            "name": "c0",
+            "docs": [
+              "Virtual currency reserve per side at launch (currency atoms)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "t0",
+            "docs": [
+              "Virtual coin reserve per side at launch (coin atoms)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "min_trade",
+            "docs": [
+              "Smallest buy accepted (currency atoms)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "min_bond",
+            "docs": [
+              "Smallest proposal bond (currency atoms)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "burnable",
+            "docs": [
+              "If true, `burn_bps` of the losing side is burned at settlement."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "burn_bps",
+            "type": "u16"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Curve",
+      "docs": [
+        "One side's bonding curve. Coins in circulation always equal `t0 - t`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "c",
+            "docs": [
+              "Current virtual currency reserve (c0 + real money on this side)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "t",
+            "docs": [
+              "Current virtual coin reserve."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Market",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "currency_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "currency_token_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "no_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "question",
+            "type": "string"
+          },
+          {
+            "name": "rule",
+            "type": {
+              "defined": {
+                "name": "Rule"
+              }
+            }
+          },
+          {
+            "name": "created_ts",
+            "type": "i64"
+          },
+          {
+            "name": "close_ts",
+            "docs": [
+              "No buys or sells at or after this time."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "docs": [
+              "The moment the answer is read / becomes due."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "c0",
+            "type": "u64"
+          },
+          {
+            "name": "t0",
+            "type": "u64"
+          },
+          {
+            "name": "min_trade",
+            "type": "u64"
+          },
+          {
+            "name": "min_bond",
+            "type": "u64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "creator_share_bps",
+            "type": "u16"
+          },
+          {
+            "name": "burn_bps",
+            "type": "u16"
+          },
+          {
+            "name": "yes",
+            "type": {
+              "defined": {
+                "name": "Curve"
+              }
+            }
+          },
+          {
+            "name": "no",
+            "type": {
+              "defined": {
+                "name": "Curve"
+              }
+            }
+          },
+          {
+            "name": "creator_fees_owed",
+            "type": "u64"
+          },
+          {
+            "name": "protocol_fees_owed",
+            "type": "u64"
+          },
+          {
+            "name": "bonds_held",
+            "type": "u64"
+          },
+          {
+            "name": "stage",
+            "type": {
+              "defined": {
+                "name": "Stage"
+              }
+            }
+          },
+          {
+            "name": "proposer",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_outcome",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "Outcome"
+                }
+              }
+            }
+          },
+          {
+            "name": "proposal_bond",
+            "type": "u64"
+          },
+          {
+            "name": "proposed_ts",
+            "type": "i64"
+          },
+          {
+            "name": "challenger",
+            "type": "pubkey"
+          },
+          {
+            "name": "disputed_ts",
+            "type": "i64"
+          },
+          {
+            "name": "proposed_price",
+            "type": "i64"
+          },
+          {
+            "name": "proposed_expo",
+            "type": "i32"
+          },
+          {
+            "name": "proposed_publish_ts",
+            "type": "i64"
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "Outcome"
+                }
+              }
+            }
+          },
+          {
+            "name": "settled_ts",
+            "type": "i64"
+          },
+          {
+            "name": "pot_yes",
+            "type": "u64"
+          },
+          {
+            "name": "supply_yes",
+            "type": "u64"
+          },
+          {
+            "name": "pot_no",
+            "type": "u64"
+          },
+          {
+            "name": "supply_no",
+            "type": "u64"
+          },
+          {
+            "name": "burned",
+            "type": "u64"
+          },
+          {
+            "name": "paid_out",
+            "docs": [
+              "Total paid out by `redeem` so far."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "volume",
+            "type": "u64"
+          },
+          {
+            "name": "trades",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "pot_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Outcome",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Yes"
+          },
+          {
+            "name": "No"
+          },
+          {
+            "name": "Void"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Profile",
+      "docs": [
+        "Public reputation. Updated when coins are redeemed or burned to ash."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "wins",
+            "type": "u32"
+          },
+          {
+            "name": "ashes",
+            "type": "u32"
+          },
+          {
+            "name": "markets_created",
+            "type": "u32"
+          },
+          {
+            "name": "reputation",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rule",
+      "docs": [
+        "How a market settles. Chosen at launch, never changeable."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Price",
+            "fields": [
+              {
+                "name": "feed_id",
+                "type": {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                }
+              },
+              {
+                "name": "strike",
+                "type": "i64"
+              },
+              {
+                "name": "strike_expo",
+                "type": "i32"
+              },
+              {
+                "name": "above",
+                "type": "bool"
+              }
+            ]
+          },
+          {
+            "name": "Pump",
+            "fields": [
+              {
+                "name": "pump_mint",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "Community"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Side",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Yes"
+          },
+          {
+            "name": "No"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stage",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Live"
+          },
+          {
+            "name": "Proposed"
+          },
+          {
+            "name": "Disputed"
+          },
+          {
+            "name": "Settled"
+          }
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "discriminator": [
+        214,
+        198,
+        238,
+        63,
+        0,
+        173,
+        13,
+        41
+      ],
+      "name": "Ashed"
+    },
+    {
+      "discriminator": [
+        208,
+        48,
+        104,
+        229,
+        231,
+        85,
+        175,
+        193
+      ],
+      "name": "Challenged"
+    },
+    {
+      "discriminator": [
+        22,
+        104,
+        110,
+        222,
+        38,
+        157,
+        14,
+        62
+      ],
+      "name": "FeesClaimed"
+    },
+    {
+      "discriminator": [
+        88,
+        184,
+        130,
+        231,
+        226,
+        84,
+        6,
+        58
+      ],
+      "name": "MarketCreated"
+    },
+    {
+      "discriminator": [
+        216,
+        37,
+        138,
+        141,
+        130,
+        208,
+        180,
+        153
+      ],
+      "name": "Proposed"
+    },
+    {
+      "discriminator": [
+        14,
+        29,
+        183,
+        71,
+        31,
+        165,
+        107,
+        38
+      ],
+      "name": "Redeemed"
+    },
+    {
+      "discriminator": [
+        232,
+        210,
+        40,
+        17,
+        142,
+        124,
+        145,
+        238
+      ],
+      "name": "Settled"
+    },
+    {
+      "discriminator": [
+        225,
+        202,
+        73,
+        175,
+        147,
+        43,
+        160,
+        150
+      ],
+      "name": "Traded"
+    },
+    {
+      "discriminator": [
+        106,
+        141,
+        215,
+        122,
+        185,
+        118,
+        110,
+        149
+      ],
+      "name": "CallFeesClaimed"
+    },
+    {
+      "discriminator": [
+        121,
+        136,
+        4,
+        180,
+        161,
+        255,
+        102,
+        249
+      ],
+      "name": "CallLaunched"
+    },
+    {
+      "discriminator": [
+        240,
+        201,
+        54,
+        197,
+        132,
+        33,
+        150,
+        213
+      ],
+      "name": "CallSettled"
+    },
+    {
+      "discriminator": [
+        97,
+        192,
+        162,
+        103,
+        135,
+        141,
+        204,
+        220
+      ],
+      "name": "GraduationObserved"
+    },
+    {
+      "discriminator": [
+        199,
+        126,
+        103,
+        81,
+        1,
+        228,
+        246,
+        223
+      ],
+      "name": "JudgeVoted"
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "BettingClosed",
+      "msg": "Trading on this market has closed"
+    },
+    {
+      "code": 6001,
+      "name": "SlippageExceeded",
+      "msg": "The price moved beyond your slippage limit"
+    },
+    {
+      "code": 6002,
+      "name": "TradeTooSmall",
+      "msg": "Trade is below the minimum size"
+    },
+    {
+      "code": 6003,
+      "name": "InsufficientSupply",
+      "msg": "Selling more coins than are in circulation"
+    },
+    {
+      "code": 6004,
+      "name": "Paused",
+      "msg": "New markets and buys are paused; exits still work"
+    },
+    {
+      "code": 6005,
+      "name": "OutcomeAlreadyKnown",
+      "msg": "The outcome is already known"
+    },
+    {
+      "code": 6006,
+      "name": "TooSoon",
+      "msg": "Too early: the deadline has not passed"
+    },
+    {
+      "code": 6007,
+      "name": "WrongStage",
+      "msg": "This action does not fit the market's current stage"
+    },
+    {
+      "code": 6008,
+      "name": "WrongRule",
+      "msg": "This market settles by a different rule"
+    },
+    {
+      "code": 6009,
+      "name": "WindowOpen",
+      "msg": "The challenge window is still open"
+    },
+    {
+      "code": 6010,
+      "name": "WindowClosed",
+      "msg": "The challenge window has closed"
+    },
+    {
+      "code": 6011,
+      "name": "NotCloser",
+      "msg": "That price update is not closer to the reading time"
+    },
+    {
+      "code": 6012,
+      "name": "CreatorsTurn",
+      "msg": "Only the creator may propose during the first window"
+    },
+    {
+      "code": 6013,
+      "name": "BadOutcome",
+      "msg": "Outcome must be YES, NO or VOID"
+    },
+    {
+      "code": 6014,
+      "name": "NotTribunal",
+      "msg": "Only the tribunal can rule on a dispute"
+    },
+    {
+      "code": 6015,
+      "name": "NotStale",
+      "msg": "This market can still be settled normally"
+    },
+    {
+      "code": 6016,
+      "name": "WrongFeed",
+      "msg": "Price update is not from this call's feed"
+    },
+    {
+      "code": 6017,
+      "name": "UnverifiedPrice",
+      "msg": "Price update is not fully verified by Pyth"
+    },
+    {
+      "code": 6018,
+      "name": "PriceTooEarly",
+      "msg": "Price update was published before the deadline"
+    },
+    {
+      "code": 6019,
+      "name": "PriceTooLate",
+      "msg": "Price update was published too long after the reading time"
+    },
+    {
+      "code": 6020,
+      "name": "PriceTooUncertain",
+      "msg": "Price confidence band is too wide"
+    },
+    {
+      "code": 6021,
+      "name": "BadOracleAccount",
+      "msg": "Oracle or launchpad account failed owner, address or layout checks"
+    },
+    {
+      "code": 6022,
+      "name": "OracleDecode",
+      "msg": "Could not decode the oracle account"
+    },
+    {
+      "code": 6023,
+      "name": "BadText",
+      "msg": "Name or text has an invalid length or characters"
+    },
+    {
+      "code": 6024,
+      "name": "BadTimes",
+      "msg": "Deadline is too soon or too far in the future"
+    },
+    {
+      "code": 6025,
+      "name": "CurrencyDisabled",
+      "msg": "This currency is not enabled"
+    },
+    {
+      "code": 6026,
+      "name": "AccountMismatch",
+      "msg": "Account does not belong to this market"
+    },
+    {
+      "code": 6027,
+      "name": "HostileCurrency",
+      "msg": "Currency has transfer fees, hooks or a permanent delegate"
+    },
+    {
+      "code": 6028,
+      "name": "BadParams",
+      "msg": "Parameter out of range"
+    },
+    {
+      "code": 6029,
+      "name": "NotAdmin",
+      "msg": "Admin signature required"
+    },
+    {
+      "code": 6030,
+      "name": "NotCreator",
+      "msg": "Only the creator of this market can do this"
+    },
+    {
+      "code": 6031,
+      "name": "NotSettled",
+      "msg": "Market has not settled yet"
+    },
+    {
+      "code": 6032,
+      "name": "NothingToClaim",
+      "msg": "Nothing to claim"
+    },
+    {
+      "code": 6033,
+      "name": "NotLosingSide",
+      "msg": "Only losing coins can be burned"
+    },
+    {
+      "code": 6034,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6035,
+      "name": "Insolvent",
+      "msg": "Invariant check failed; transaction reverted"
+    },
+    {
+      "code": 6036,
+      "name": "NotFirstPrice",
+      "msg": "Price update is not the first one after the deadline"
+    },
+    {
+      "code": 6037,
+      "name": "NotJudge",
+      "msg": "Only a judge named at launch can vote on this call"
+    },
+    {
+      "code": 6038,
+      "name": "AlreadyVoted",
+      "msg": "This judge has already voted"
+    },
+    {
+      "code": 6039,
+      "name": "NotGraduated",
+      "msg": "The launchpad bonding curve has not completed"
+    },
+    {
+      "code": 6040,
+      "name": "BadCollateral",
+      "msg": "Collateral must be the USDC mint for this cluster"
+    },
+    {
+      "code": 6041,
+      "name": "GraceNotOver",
+      "msg": "Too early to expire: the grace period after the deadline has not ended"
+    },
+    {
+      "code": 6042,
+      "name": "SettleWindowClosed",
+      "msg": "Settlement window has closed; expire the call to apply its default outcome"
+    },
+    {
+      "code": 6043,
+      "name": "DeadlinePassed",
+      "msg": "The deadline has passed"
+    },
+    {
+      "code": 6044,
+      "name": "CurveNearGraduation",
+      "msg": "Launchpad curve is too close to graduation: at least 40 SOL must remain to raise"
+    },
+    {
+      "code": 6045,
+      "name": "LaunchpadTooLong",
+      "msg": "Launchpad calls can stay open for at most 72 hours"
+    }
+  ]
+}

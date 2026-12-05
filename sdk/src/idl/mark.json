@@ -1,0 +1,981 @@
+{
+  "address": "5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt",
+  "metadata": {
+    "name": "mark",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Mark: talk is cheap, calls aren't. Trustless resolver for pm-AMM prediction markets."
+  },
+  "instructions": [
+    {
+      "name": "launch_call",
+      "docs": [
+        "Create a pm-AMM market whose only authority is a Mark PDA bound to an immutable rule."
+      ],
+      "discriminator": [
+        49,
+        219,
+        177,
+        53,
+        70,
+        4,
+        82,
+        80
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth",
+          "writable": true
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "collateral_mint",
+          "docs": [
+            "Allowlisted: only the cluster's USDC (audit M3)."
+          ]
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "yes_metadata",
+          "writable": true
+        },
+        {
+          "name": "no_metadata",
+          "writable": true
+        },
+        {
+          "name": "token_metadata_program"
+        },
+        {
+          "name": "pm_amm_program"
+        },
+        {
+          "name": "system_program"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "rent"
+        },
+        {
+          "name": "launchpad_curve",
+          "docs": [
+            "Owner, PDA derivation and discriminator are checked in `oracle::load_pump_curve`."
+          ],
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "LaunchCallArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "settle_call",
+      "docs": [
+        "Anyone cranks: resolves the pm-AMM market from the signed price or the graduation flag."
+      ],
+      "discriminator": [
+        58,
+        230,
+        6,
+        58,
+        104,
+        245,
+        154,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone may crank settlement; the outcome comes only from the oracle account or call state."
+          ],
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "oracle",
+          "docs": [
+            "Ignored for launchpad calls, whose result is already fixed by `graduated_at`."
+          ]
+        },
+        {
+          "name": "pm_amm_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "judge_call",
+      "docs": [
+        "A judge named at launch votes YES, NO or VOID; a majority settles the call."
+      ],
+      "discriminator": [
+        22,
+        107,
+        54,
+        103,
+        47,
+        13,
+        5,
+        8
+      ],
+      "accounts": [
+        {
+          "name": "judge",
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "pm_amm_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "vote",
+          "type": {
+            "defined": {
+              "name": "Vote"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "observe_graduation",
+      "docs": [
+        "Anyone records a launchpad graduation before the deadline (only then does it count as YES)."
+      ],
+      "discriminator": [
+        116,
+        141,
+        152,
+        230,
+        20,
+        28,
+        201,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone may record the graduation; the fact comes only from the bonding-curve account."
+          ],
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "launchpad_curve"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "expire_call",
+      "docs": [
+        "Anyone, after the grace period: resolves a still-unsettled call to its launch default."
+      ],
+      "discriminator": [
+        230,
+        51,
+        161,
+        195,
+        205,
+        91,
+        242,
+        129
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone may expire a call once its grace period is over."
+          ],
+          "signer": true
+        },
+        {
+          "name": "call",
+          "writable": true
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "pm_market",
+          "writable": true
+        },
+        {
+          "name": "pm_amm_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_call_fees",
+      "docs": [
+        "Pay out the caller's half of the pm-AMM trading fees: 80% to the caller, 20% to the treasury."
+      ],
+      "discriminator": [
+        239,
+        57,
+        213,
+        16,
+        233,
+        227,
+        148,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "call"
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "fee_account",
+          "docs": [
+            "The pm-AMM pays the creator half of every fee into a token account owned by `auth`."
+          ],
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "treasury"
+        },
+        {
+          "name": "treasury_account",
+          "docs": [
+            "Protocol fee account: any collateral token account owned by the treasury PDA."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Call",
+      "discriminator": [
+        62,
+        231,
+        169,
+        58,
+        154,
+        150,
+        83,
+        196
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Call",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "caller",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "collateral_mint",
+            "docs": [
+              "The pm-AMM market's collateral; always `COLLATERAL_MINT` of the build."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "rule",
+            "type": {
+              "defined": {
+                "name": "CallRule"
+              }
+            }
+          },
+          {
+            "name": "default_yes",
+            "docs": [
+              "Outcome `expire_call` applies if the rule has not produced a result within `GRACE_SECS`."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "graduated_at",
+            "docs": [
+              "Launchpad: unix time the bonding curve was first observed complete (0 = never)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "votes",
+            "docs": [
+              "Judge votes by slot in `CallRule::Judge::judges`: 0 = none, 1 = NO, 2 = YES, 3 = VOID."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "settled",
+            "type": "bool"
+          },
+          {
+            "name": "yes_won",
+            "type": "bool"
+          },
+          {
+            "name": "expired",
+            "docs": [
+              "True if the result is the launch default applied by `expire_call`."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "auth_bump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallFeesClaimed",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "to_caller",
+            "type": "u64"
+          },
+          {
+            "name": "to_treasury",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "CallLaunched",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "caller",
+            "type": "pubkey"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "default_yes",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "CallRule",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Price",
+            "fields": [
+              {
+                "name": "feed_id",
+                "type": {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                }
+              },
+              {
+                "name": "strike",
+                "type": "i64"
+              },
+              {
+                "name": "strike_expo",
+                "type": "i32"
+              },
+              {
+                "name": "above",
+                "type": "bool"
+              }
+            ]
+          },
+          {
+            "name": "Launchpad",
+            "fields": [
+              {
+                "name": "pump_mint",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "Judge",
+            "fields": [
+              {
+                "name": "judges",
+                "type": {
+                  "array": [
+                    "pubkey",
+                    3
+                  ]
+                }
+              },
+              {
+                "name": "count",
+                "type": "u8"
+              },
+              {
+                "name": "threshold",
+                "type": "u8"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallSettled",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_won",
+            "type": "bool"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          },
+          {
+            "name": "by_default",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "GraduationObserved",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "JudgeVoted",
+      "type": {
+        "fields": [
+          {
+            "name": "call",
+            "type": "pubkey"
+          },
+          {
+            "name": "judge",
+            "type": "pubkey"
+          },
+          {
+            "name": "vote",
+            "type": {
+              "defined": {
+                "name": "Vote"
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "LaunchCallArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "initial_price_bps",
+            "type": "u16"
+          },
+          {
+            "name": "rule",
+            "type": {
+              "defined": {
+                "name": "CallRule"
+              }
+            }
+          },
+          {
+            "name": "default_yes",
+            "docs": [
+              "Outcome if the rule cannot produce a result within `GRACE_SECS` of the deadline.",
+              "`None` means NO: \"if it can't be proven, it resolves NO\"."
+            ],
+            "type": {
+              "option": "bool"
+            }
+          },
+          {
+            "name": "fund_lamports",
+            "docs": [
+              "Lamports moved into the authority PDA so it can pay rent for the pm-AMM accounts."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vote",
+      "docs": [
+        "A witness's vote. VOID means \"can't tell\": the pm-AMM cannot void a market, so a VOID vote",
+        "counts toward the call's default outcome (NO unless the caller chose YES at launch)."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "No"
+          },
+          {
+            "name": "Yes"
+          },
+          {
+            "name": "Void"
+          }
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "discriminator": [
+        106,
+        141,
+        215,
+        122,
+        185,
+        118,
+        110,
+        149
+      ],
+      "name": "CallFeesClaimed"
+    },
+    {
+      "discriminator": [
+        121,
+        136,
+        4,
+        180,
+        161,
+        255,
+        102,
+        249
+      ],
+      "name": "CallLaunched"
+    },
+    {
+      "discriminator": [
+        240,
+        201,
+        54,
+        197,
+        132,
+        33,
+        150,
+        213
+      ],
+      "name": "CallSettled"
+    },
+    {
+      "discriminator": [
+        97,
+        192,
+        162,
+        103,
+        135,
+        141,
+        204,
+        220
+      ],
+      "name": "GraduationObserved"
+    },
+    {
+      "discriminator": [
+        199,
+        126,
+        103,
+        81,
+        1,
+        228,
+        246,
+        223
+      ],
+      "name": "JudgeVoted"
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "BettingClosed",
+      "msg": "Trading on this market has closed"
+    },
+    {
+      "code": 6001,
+      "name": "SlippageExceeded",
+      "msg": "The price moved beyond your slippage limit"
+    },
+    {
+      "code": 6002,
+      "name": "TradeTooSmall",
+      "msg": "Trade is below the minimum size"
+    },
+    {
+      "code": 6003,
+      "name": "InsufficientSupply",
+      "msg": "Selling more coins than are in circulation"
+    },
+    {
+      "code": 6004,
+      "name": "Paused",
+      "msg": "New markets and buys are paused; exits still work"
+    },
+    {
+      "code": 6005,
+      "name": "OutcomeAlreadyKnown",
+      "msg": "The outcome is already known"
+    },
+    {
+      "code": 6006,
+      "name": "TooSoon",
+      "msg": "Too early: the deadline has not passed"
+    },
+    {
+      "code": 6007,
+      "name": "WrongStage",
+      "msg": "This action does not fit the market's current stage"
+    },
+    {
+      "code": 6008,
+      "name": "WrongRule",
+      "msg": "This market settles by a different rule"
+    },
+    {
+      "code": 6009,
+      "name": "WindowOpen",
+      "msg": "The challenge window is still open"
+    },
+    {
+      "code": 6010,
+      "name": "WindowClosed",
+      "msg": "The challenge window has closed"
+    },
+    {
+      "code": 6011,
+      "name": "NotCloser",
+      "msg": "That price update is not closer to the reading time"
+    },
+    {
+      "code": 6012,
+      "name": "CreatorsTurn",
+      "msg": "Only the creator may propose during the first window"
+    },
+    {
+      "code": 6013,
+      "name": "BadOutcome",
+      "msg": "Outcome must be YES, NO or VOID"
+    },
+    {
+      "code": 6014,
+      "name": "NotTribunal",
+      "msg": "Only the tribunal can rule on a dispute"
+    },
+    {
+      "code": 6015,
+      "name": "NotStale",
+      "msg": "This market can still be settled normally"
+    },
+    {
+      "code": 6016,
+      "name": "WrongFeed",
+      "msg": "Price update is not from this call's feed"
+    },
+    {
+      "code": 6017,
+      "name": "UnverifiedPrice",
+      "msg": "Price update is not fully verified by Pyth"
+    },
+    {
+      "code": 6018,
+      "name": "PriceTooEarly",
+      "msg": "Price update was published before the deadline"
+    },
+    {
+      "code": 6019,
+      "name": "PriceTooLate",
+      "msg": "Price update was published too long after the reading time"
+    },
+    {
+      "code": 6020,
+      "name": "PriceTooUncertain",
+      "msg": "Price confidence band is too wide"
+    },
+    {
+      "code": 6021,
+      "name": "BadOracleAccount",
+      "msg": "Oracle or launchpad account failed owner, address or layout checks"
+    },
+    {
+      "code": 6022,
+      "name": "OracleDecode",
+      "msg": "Could not decode the oracle account"
+    },
+    {
+      "code": 6023,
+      "name": "BadText",
+      "msg": "Name or text has an invalid length or characters"
+    },
+    {
+      "code": 6024,
+      "name": "BadTimes",
+      "msg": "Deadline is too soon or too far in the future"
+    },
+    {
+      "code": 6025,
+      "name": "CurrencyDisabled",
+      "msg": "This currency is not enabled"
+    },
+    {
+      "code": 6026,
+      "name": "AccountMismatch",
+      "msg": "Account does not belong to this market"
+    },
+    {
+      "code": 6027,
+      "name": "HostileCurrency",
+      "msg": "Currency has transfer fees, hooks or a permanent delegate"
+    },
+    {
+      "code": 6028,
+      "name": "BadParams",
+      "msg": "Parameter out of range"
+    },
+    {
+      "code": 6029,
+      "name": "NotAdmin",
+      "msg": "Admin signature required"
+    },
+    {
+      "code": 6030,
+      "name": "NotCreator",
+      "msg": "Only the creator of this market can do this"
+    },
+    {
+      "code": 6031,
+      "name": "NotSettled",
+      "msg": "Market has not settled yet"
+    },
+    {
+      "code": 6032,
+      "name": "NothingToClaim",
+      "msg": "Nothing to claim"
+    },
+    {
+      "code": 6033,
+      "name": "NotLosingSide",
+      "msg": "Only losing coins can be burned"
+    },
+    {
+      "code": 6034,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6035,
+      "name": "Insolvent",
+      "msg": "Invariant check failed; transaction reverted"
+    },
+    {
+      "code": 6036,
+      "name": "NotFirstPrice",
+      "msg": "Price update is not the first one after the deadline"
+    },
+    {
+      "code": 6037,
+      "name": "NotJudge",
+      "msg": "Only a judge named at launch can vote on this call"
+    },
+    {
+      "code": 6038,
+      "name": "AlreadyVoted",
+      "msg": "This judge has already voted"
+    },
+    {
+      "code": 6039,
+      "name": "NotGraduated",
+      "msg": "The launchpad bonding curve has not completed"
+    },
+    {
+      "code": 6040,
+      "name": "BadCollateral",
+      "msg": "Collateral must be the USDC mint for this cluster"
+    },
+    {
+      "code": 6041,
+      "name": "GraceNotOver",
+      "msg": "Too early to expire: the grace period after the deadline has not ended"
+    },
+    {
+      "code": 6042,
+      "name": "SettleWindowClosed",
+      "msg": "Settlement window has closed; expire the call to apply its default outcome"
+    },
+    {
+      "code": 6043,
+      "name": "DeadlinePassed",
+      "msg": "The deadline has passed"
+    },
+    {
+      "code": 6044,
+      "name": "CurveNearGraduation",
+      "msg": "Launchpad curve is too close to graduation: at least 40 SOL must remain to raise"
+    },
+    {
+      "code": 6045,
+      "name": "LaunchpadTooLong",
+      "msg": "Launchpad calls can stay open for at most 72 hours"
+    }
+  ]
+}
