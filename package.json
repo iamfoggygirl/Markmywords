@@ -1,0 +1,25 @@
+{
+  "name": "mark",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "sdk"
+  ],
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts tests/legacy/*.test.ts",
+    "build:program": "bash scripts/build.sh"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.2.0",
+    "@types/node": "^22",
+    "litesvm": "0.8.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.0.1",
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "^5.2.1"
+  }
+}
