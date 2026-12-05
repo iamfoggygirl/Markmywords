@@ -1,0 +1,9 @@
+{
+  "name": "@mark/web-sdk",
+  "private": true,
+  "type": "module",
+  "description": "Browser bundle of the Mark devnet client (window.MarkChain). Build: node build.mjs",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
