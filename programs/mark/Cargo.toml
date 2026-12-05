@@ -1,0 +1,29 @@
+[package]
+name = "mark"
+version = "0.1.0"
+description = "Mark: talk is cheap, calls aren't. Trustless resolver for pm-AMM prediction markets."
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "mark"
+
+[features]
+default = []
+# v1 twin-bonding-curve markets (create_market/buy/sell/propose/tribunal/admin). Off by default.
+legacy = []
+# Collateral allowlist: the default build accepts mainnet USDC only; `devnet` accepts devnet mUSDC instead.
+devnet = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "pm_amm/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { version = "=1.0.1", features = ["init-if-needed"] }
+anchor-spl = { version = "=1.0.1", features = ["token_2022_extensions", "metadata"] }
+pm_amm = { path = "../../vendor/pm_amm", features = ["cpi"] }
