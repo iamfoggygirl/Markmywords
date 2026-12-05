@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mark</title>
+<meta name="description" content="Mark: turn any call into a market in seconds. Two coins, one deadline, a rule nobody can change. Cash or ash.">
+<meta property="og:title" content="Mark: put your money where your mouth is">
+<meta property="og:description" content="Turn any call into a market in seconds. Cash or ash.">
+<meta property="og:image" content="https://markmywords.xyz/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://markmywords.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mark">
+<meta name="twitter:site" content="@markcashorash">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://markmywords.xyz/img/og.jpg">
+<link rel="canonical" href="https://markmywords.xyz/">
+<meta name="theme-color" content="#070D14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23070D14'/%3E%3Cpath d='M9 23c-2-8 8-14 16-12 7 2 9 8 6 12-4 5-14 6-19 2-3-3-2-7 2-9' fill='none' stroke='%23A9DDFF' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='12' r='3' fill='%235EE3AE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" href="fonts/s4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="cc">
+<div class="cur" id="cur" aria-hidden="true"><div class="r" id="cr"></div><div class="d" id="cd"></div></div>
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+<div class="offline note warn" id="offline" role="status">You're offline. Prices and trades will resume when you reconnect.</div>
+
+<header class="nav" id="nav"><div class="wrap" style="position:relative">
+<a class="logo anim" href="#home" aria-label="Mark home" id="logo"><span class="mk"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path class="loop" pathLength="200" d="M9 23c-2-8 8-14 16-12 7 2 9 8 6 12-4 5-14 6-19 2-3-3-2-7 2-9" fill="none" stroke="var(--ice)" stroke-width="3" stroke-linecap="round"/><circle class="dot" cx="30" cy="12" r="3" fill="var(--yes)"/></svg></span>mark</a>
+<nav class="pill glass" id="pill" aria-label="Main"><a href="#markets" data-r="markets">Markets</a><a href="#bets" data-r="bets">Friend bets</a><a href="#portfolio" data-r="portfolio">Portfolio</a><a href="#tools" data-r="tools">Tools</a><a href="#how" data-r="how">How it works</a></nav>
+<span class="m dim" id="balTop" style="font-size:13px"></span>
+<button class="icb" id="theme" aria-label="Switch to light mode" title="Theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="themeIc" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+<button class="btn b1" id="connect">Connect</button>
+<button class="icb burger" id="burger" aria-label="Menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+
+<main id="home" class="view">
+<section class="hero">
+<div class="bgm" id="bgm"><video id="hv" muted playsinline loop autoplay preload="metadata" poster="img/hero.webp" aria-hidden="true"><source src="img/hero.mp4" type="video/mp4"></video></div>
+<div class="wrap">
+<div style="flex:999 1 520px">
+<span class="badge live" style="color:#C4D3DE;border-color:rgba(200,225,240,.3)">Live on Solana devnet</span>
+<h1 class="h1" style="margin-top:18px">Talk is cheap.<br>Calls aren't.</h1>
+<p class="lead" style="margin-top:22px">Turn any call into a market in seconds. Buy YES or NO. At the deadline every right coin pays $1 and every wrong one is worth nothing. Cash or ash.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:30px"><a class="btn bi" href="#launch">Make a call</a><a class="btn b2" href="#markets" style="color:#EEF4F8;background:rgba(10,20,30,.4);border-color:rgba(200,225,240,.25)">Browse markets</a></div>
+</div>
+<div class="hcard" role="img" aria-label="Animated example: a call trades, then settles into cash or ash">
+<div class="m" style="display:flex;justify-content:space-between;font-size:11px;color:#A9BAC7"><span id="h-src"></span><span id="h-clk"></span></div>
+<div style="margin-top:14px;font-size:13px;color:#A9BAC7"><b id="h-who" style="color:#EEF4F8"></b> marked</div>
+<div id="h-q" style="margin-top:4px;font-size:26px;font-weight:700;line-height:1.12;letter-spacing:-.03em;min-height:60px"></div>
+<svg viewBox="0 0 400 110" preserveAspectRatio="none" style="display:block;width:100%;height:100px;margin-top:10px" aria-hidden="true"><path d="M0 55H400" stroke="rgba(200,225,240,.16)" stroke-dasharray="2 6" vector-effect="non-scaling-stroke"/><polyline id="h-ln" fill="none" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><div class="ob" id="h-y"></div><div class="ob" id="h-n"></div></div>
+<div id="h-st" style="margin-top:12px;font-size:13px;color:#A9BAC7;min-height:38px"></div>
+</div>
+</div>
+</section>
+
+<div class="tape" aria-label="Recent trades (sample data)"><div class="row m" id="tape"></div></div>
+
+<section class="sec wrap">
+<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end"><h2 class="h2">On the board.</h2><a class="btn b2" href="#markets">All markets</a></div>
+<div class="g3" id="homeMk" style="margin-top:40px"></div>
+</section>
+
+<section class="sec wrap">
+<h2 class="h2">Every coin here<br>has an ending.</h2>
+<p class="lead" style="margin-top:20px">Memecoins never end, they just fade. Here every coin has a deadline, so there's a reason to get in early, trade the swings and stay for the finale.</p>
+<div class="g4" style="margin-top:48px">
+<div class="tile glass"><div class="art"><div style="width:100%;max-width:240px"><div style="border:1px solid var(--glassln);border-radius:14px;padding:13px;font-size:14px;font-weight:500">SOL above $300 on 1 March</div><div style="display:flex;gap:6px;margin-top:10px"><span class="m" style="flex:1;text-align:center;border-radius:10px;padding:9px;background:var(--yesbg);color:var(--yes);font-size:12px">YES-SOL300</span><span class="m" style="flex:1;text-align:center;border-radius:10px;padding:9px;background:var(--nobg);color:var(--no);font-size:12px">NO-SOL300</span></div></div></div><b>Call it</b><p>One signature mints both coins. No launch fee, you just seed the first liquidity.</p></div>
+<div class="tile glass"><div class="art"><svg viewBox="0 0 260 120" style="width:100%;height:140px" aria-hidden="true"><path d="M0 100H260M0 60H260M0 20H260" stroke="var(--ln)"/><path d="M0 92 20 88 40 90 60 76 80 80 100 64 120 70 140 52 160 58 180 40 200 46 220 28 240 32 260 18" fill="none" stroke="var(--yes)" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="2.4s" repeatCount="indefinite"/></path></svg></div><b>Trade the swing</b><p>Price is the crowd's odds. Buy early, sell when they come round.</p></div>
+<div class="tile glass"><div class="art"><img src="img/coin-cash.webp" alt="An ice coin glowing mint" width="170" height="170" loading="lazy" style="border-radius:50%"></div><b>Cash</b><p>Right? Each coin pays out $1. No fee to claim.</p></div>
+<div class="tile glass"><div class="art"><img src="img/coin-ash.webp" alt="An ice coin crumbling into ash and embers" width="170" height="170" loading="lazy" style="border-radius:50%"></div><b>Ash</b><p>Wrong? The coin burns. It goes on the record either way.</p></div>
+</div>
+</section>
+
+<section class="sec wrap" id="film">
+<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end"><div><span class="badge">Short film</span><h2 class="h2" style="margin-top:14px">THE CALL.</h2></div><p class="lead">Everybody has an uncle who is always sure. Now he can prove it.</p></div>
+<div class="film" id="filmBox" style="margin-top:36px">
+<video id="filmv" playsinline preload="none" poster="img/film-poster.webp" aria-label="The Call, a short film about Mark" data-src="img/the-call.mp4" hidden></video>
+<button class="film-cover" id="filmPlay" type="button" aria-label="Play The Call, short film, 2 minutes 2 seconds">
+<img src="img/film-poster.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+<span class="film-shade" aria-hidden="true"></span>
+<span class="film-meta"><span class="film-play" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="film-tx"><b>The Call</b><span class="m" id="filmDur">Short film · 2:02</span></span></span>
+</button>
+</div>
+</section>
+
+<section class="sec wrap" id="flowSec">
+<div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end"><h2 class="h2">Set in<br>stone.</h2><p class="lead">Every market writes its settlement rule on-chain before the first trade. After that nobody can change it. Not us, not the caller.</p></div>
+<div class="g2" style="margin-top:44px">
+<div class="card" style="padding:20px;position:relative;min-height:420px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>Every trade on “SOL above $300 on 1 March”</b><span class="dim" style="font-size:13px"><span id="flowN"></span> trades (sample data)</span></div><p class="dim" style="font-size:13px;margin:4px 0 0">Every dot is one trade. Left is launch, right is now, and further out means a higher YES price. Mint bought YES, coral bought NO, and bigger dots are bigger trades. Hover or tap one.</p><div style="position:relative;height:330px;margin-top:8px"><canvas id="flow" style="position:absolute;inset:0;width:100%;height:100%" aria-label="Scatter of trades by time and price"></canvas><div id="flowTip" class="note" style="position:absolute;display:none;z-index:2;background:var(--p1);font-size:13px;min-width:180px"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="card" style="padding:22px"><span class="badge">Settled by code</span><h3 class="h3" style="margin-top:12px">Price and launchpad calls</h3><p class="muted" style="margin:8px 0 0">Price calls read the first signed Pyth price at or after the deadline. Launchpad calls read pump.fun's graduation flag. Anyone can trigger settlement, and only the data decides.</p></div>
+<div class="card" style="padding:22px"><span class="badge">Settled by your judge</span><h3 class="h3" style="margin-top:12px">Friend bets</h3><p class="muted" style="margin:8px 0 0">You name a judge when you lock the bet. After the deadline they sign who won, and the pot pays out. Settling by both signing is coming soon.</p></div>
+<div class="card" style="padding:22px"><span class="badge">Settled by a judge, for now</span><h3 class="h3" style="margin-top:12px">Everything else</h3><p class="muted" style="margin:8px 0 0">Same deal: a judge named at launch signs the result. Coming next: anyone can post a result with a deposit, and anyone can challenge it.</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap">
+<div class="g2" style="align-items:center">
+<div class="pic" style="aspect-ratio:4/5;max-height:640px"><img src="img/friends.webp" alt="Two friends on a night chairlift laughing and bumping fists on a bet" loading="lazy"></div>
+<div>
+<span class="badge">New</span>
+<h2 class="h2" style="margin-top:14px">“I bet you $100.”</h2>
+<p class="lead" style="margin-top:18px">Make a bet with a friend in one link. Both stakes lock on-chain and a friend you both trust judges. Everyone else can trade your bet while it runs.</p>
+<div style="margin-top:26px;max-width:460px">
+<div class="kv"><span>Stakes held by</span><span>the program, not either of you</span></div>
+<div class="kv"><span>Judge</span><span>a friend you both trust</span></div>
+<div class="kv"><span>Spectators</span><span>can trade it like any market</span></div>
+<div class="kv"><span>Winner gets</span><span>the whole pot, automatically</span></div>
+</div>
+<a class="btn bi" href="#bets" style="margin-top:26px">Start a bet</a>
+</div>
+</div>
+</section>
+
+<section class="sec wrap" style="display:flex;flex-wrap:wrap;gap:44px;align-items:center">
+<div style="flex:1 1 340px"><h2 class="h2">Receipts,<br>forever.</h2><p class="lead" style="margin-top:20px">Every caller has a public record that can't be edited. Ranked by money other people traded on their calls, so fake accounts don't move the board. Callers earn half of every fee.</p></div>
+<div class="card scroll" style="flex:999 1 560px"><table style="min-width:540px;font-size:14px"><caption style="text-align:left;padding:18px 14px 6px;font-size:13px" class="dim">Top callers, last 30 days (sample data)</caption><thead><tr><th>Caller</th><th class="r">Settled</th><th class="r">Right</th><th class="r">Traded on their calls</th><th class="r">Profile</th></tr></thead><tbody id="homeCallers"></tbody></table></div>
+</section>
+
+<section class="sec wrap">
+<h2 class="h2">What's different.</h2>
+<div class="card scroll" style="margin-top:40px"><table style="min-width:720px;font-size:15px"><thead><tr><th><span class="sr">Feature</span></th><th>Prediction markets</th><th>Coin launchpads</th><th style="color:var(--ink)">Mark</th></tr></thead><tbody>
+<tr><td class="muted">Who creates markets</td><td>The company</td><td>Anyone, coins only</td><td><b>Anyone, in seconds</b></td></tr>
+<tr><td class="muted">Who decides the outcome</td><td>Staff or a token vote</td><td>No outcome at all</td><td><b>Code, or a judge named at launch</b></td></tr>
+<tr><td class="muted">What you hold</td><td>A position</td><td>A coin with no ending</td><td><b>A coin with a finish line</b></td></tr>
+<tr><td class="muted">Bet a friend</td><td>No</td><td>No</td><td><b>Yes, with a judge you both trust</b></td></tr>
+<tr><td class="muted">Creator earns</td><td>Nothing</td><td>Trading fees</td><td><b>Half of every fee</b></td></tr>
+<tr><td class="muted">Caller record</td><td>None</td><td>None</td><td><b>Public, permanent</b></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec wrap" style="text-align:center;padding-bottom:0">
+<h2 style="margin:0;font-weight:900;font-size:clamp(56px,11vw,180px);line-height:.85;letter-spacing:-.065em">Mark my words.</h2>
+<a class="btn bi" href="#launch" style="margin-top:36px">Make a call</a>
+<div style="position:relative;height:300px;margin-top:40px"><canvas id="ridge" style="position:absolute;inset:0;width:100%;height:100%" aria-label="Price histories of the markets on the board drawn as a mountain range"></canvas></div>
+<p class="dim" style="font-size:12.5px;margin:6px 0 0">The range above is the price history of every market on the board, one ridge each (sample data).</p>
+</section>
+</main>
+
+<main id="app" class="view"></main>
+
+<footer><div class="wrap">
+<div class="fcols">
+<div style="flex:1 1 260px"><a class="logo" href="#home"><span class="mk"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path d="M9 23c-2-8 8-14 16-12 7 2 9 8 6 12-4 5-14 6-19 2-3-3-2-7 2-9" fill="none" stroke="var(--ice)" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="12" r="3" fill="var(--yes)"/></svg></span>mark</a><span class="dim" style="max-width:300px">Prediction markets for every call. Put your money where your mouth is. Built on Solana.</span></div>
+<div><span class="fh">Product</span><a class="lk" href="#markets">Markets</a><a class="lk" href="#launch">Make a call</a><a class="lk" href="#bets">Friend bets</a><a class="lk" href="#portfolio">Portfolio</a><a class="lk" href="#tools">Tools</a></div>
+<div><span class="fh">Learn</span><a class="lk" href="#how">How it works</a><a class="lk" href="#film">Watch the film</a><a class="lk" href="#faq">FAQ</a><a class="lk" href="#brand">Brand kit</a></div>
+<div><span class="fh">Developers</span><a class="lk" href="https://x.com/markcashorash" rel="noopener">X @markcashorash ↗</a><a class="lk" href="#live">Live on devnet</a><a class="lk" href="#stats">Numbers</a><a class="lk" href="https://github.com/iamfoggygirl/Markmywords">GitHub ↗</a><a class="lk" href="https://predict-pm-amm.dev">pm-AMM docs ↗</a><a class="lk" href="https://pyth.network">Pyth ↗</a><a class="lk" href="https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">pm-AMM program ↗</a></div>
+<div><span class="fh">Legal</span><a class="lk" href="#terms">Terms of use</a><a class="lk" href="#risk">Risk disclosure</a><a class="lk" href="#privacy">Privacy</a></div>
+</div>
+<p class="dim" style="margin:0;padding-bottom:34px;font-size:12px;max-width:900px">Demo build on Solana devnet with test USDC and sample data. Trading involves risk of loss. Not available where prediction markets are restricted. Markets on death, violence or tragedy are not allowed.</p>
+</div></footer>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div id="dlgB"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="devnet.js"></script>
+<script src="stats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

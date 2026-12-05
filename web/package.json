@@ -1,0 +1,9 @@
+{
+  "name": "markmywords-site",
+  "private": true,
+  "description": "Static site, no build step. Serverless functions live in api/ (Vercel).",
+  "type": "module",
+  "dependencies": {
+    "tweetnacl": "^1.0.3"
+  }
+}

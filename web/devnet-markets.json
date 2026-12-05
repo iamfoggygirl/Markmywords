@@ -1,0 +1,188 @@
+{
+ "about": "Curated devnet markets launched by the mark.official seeder wallet (scripts/devnet-seed.ts). The site reads this file in devnet mode for category, rules and source, keyed by market id.",
+ "seeder": {
+  "name": "mark.official",
+  "address": "7EA7R23HiDX91NYtLRVLi6bjQDMSPY3TZQkSHFW1LyPc"
+ },
+ "judges": [
+  "BSymTZ3mLifxvjXxCgZiZqQggcivsotvYo3ZMkKA57tr",
+  "5xqiU3pX5gdQVCzjgejfsPVCTZCARZVZwenkZTKV7RMN"
+ ],
+ "settlement": "2 of 2 judges vote after the deadline using the source below. If they don't within 7 days, anyone can expire the call to NO.",
+ "test": {
+  "note": "Calls launched by these wallets before seedCutoff are test transactions: hidden from the board, home and caller pages, listed under 'Test transactions' on #live. 'ids' lists later test calls explicitly.",
+  "creators": [
+   "3CJK57q5aaMMMM22WQ4M1ViCxxKJNG1UmHT58QqeyH1x",
+   "GHycPuZYn6JvJhFbUjvMquMFRPQoBS5q6jHjYX4WxF67",
+   "BKq6SgsfnqVhRBgryEcFWVMiofmmoXFHspG3Cm1FirVt"
+  ],
+  "seedCutoff": "2099-01-01T00:00:00Z",
+  "ids": [
+   "117718851809054163",
+   "117718858869721517",
+   "117718853733381015",
+   "117718805850705736",
+   "117718856632128983",
+   "117718819660568579",
+   "117718861051311954"
+  ]
+ },
+ "markets": [
+  {
+   "id": "117718737900662879",
+   "call": "7EpoU6iiyReyMax33wgkbypa1NYtWAec1e1tGYVqBHBb",
+   "title": "ETH above $1,700 on Friday?",
+   "category": "Crypto",
+   "source": "Pyth ETH/USD",
+   "sourceUrl": "https://www.pyth.network/price-feeds/crypto-eth-usd",
+   "rules": "YES if the Pyth ETH/USD price published at 21:00 UTC on Friday 4 December 2026 is at or above $1,700.00. Otherwise NO.",
+   "deadline": "2026-12-04T21:00:00Z",
+   "startOdds": 38,
+   "liquidity": 50,
+   "tk": "ETH1700"
+  },
+  {
+   "id": "117718738385834995",
+   "call": "BRtqGrxztn9XJHuX5kSdNXBrHqpW6grPe38gMaR7EWwU",
+   "title": "Raydium tops Solana DEX volume this week?",
+   "category": "Crypto",
+   "source": "DefiLlama, Solana DEX volume",
+   "sourceUrl": "https://defillama.com/dexs/chain/solana",
+   "rules": "YES if Raydium (all pools combined) has the highest 7-day DEX volume on Solana on DefiLlama for Monday 30 November to Sunday 6 December 2026 (UTC). Aggregators such as Jupiter don't count as DEXs. Otherwise NO.",
+   "deadline": "2026-12-07T00:00:00Z",
+   "startOdds": 30,
+   "liquidity": 40,
+   "tk": "RAYDEX"
+  },
+  {
+   "id": "117718738444045181",
+   "call": "GZcdmXPmnbA2ZRBcvFDv6aESwejZ9D94nyBrUYcLPQ7w",
+   "title": "TIME Person of the Year is a tech CEO?",
+   "category": "Culture",
+   "source": "TIME, Person of the Year 2026",
+   "sourceUrl": "https://time.com/person-of-the-year/",
+   "rules": "YES if TIME's 2026 Person of the Year is, or includes, the sitting CEO of a technology company, announced by 11 December 2026 (UTC). A group pick counts only if a tech CEO is named in it. Otherwise NO.",
+   "deadline": "2026-12-12T00:00:00Z",
+   "startOdds": 25,
+   "liquidity": 60,
+   "tk": "TIMECEO"
+  },
+  {
+   "id": "117718738504001269",
+   "call": "Cbc9bRskWXzprr68rbhtrVYFsPnERrVAM8iHqxoxdsp9",
+   "title": "Spot SOL ETFs post net inflows in December?",
+   "category": "Crypto",
+   "source": "SoSoValue, SOL spot ETF flows",
+   "sourceUrl": "https://sosovalue.com/assets/etf/us-sol-spot",
+   "rules": "YES if the combined daily net flows of all US spot Solana ETFs from 1 to 31 December 2026 add up to more than $0 on SoSoValue. Otherwise NO.",
+   "deadline": "2027-01-02T00:00:00Z",
+   "startOdds": 60,
+   "liquidity": 50,
+   "tk": "SOLETF"
+  },
+  {
+   "id": "117718738552714094",
+   "call": "D5sLBqZHPvQvAQcA7D1dm6ENWDGLJUrSQrDVWfGwKhYp",
+   "title": "Bitcoin closes the year above $65K?",
+   "category": "Crypto",
+   "source": "Pyth BTC/USD",
+   "sourceUrl": "https://www.pyth.network/price-feeds/crypto-btc-usd",
+   "rules": "YES if the Pyth BTC/USD price published at 00:00 UTC on 1 January 2027 is at or above $65,000.00. Otherwise NO.",
+   "deadline": "2027-01-01T00:00:00Z",
+   "startOdds": 22,
+   "liquidity": 80,
+   "tk": "BTC65K"
+  },
+  {
+   "id": "117718738619073264",
+   "call": "J2YozhsWMEvGUiNUdaGUYtsVANaRyFrZUF3TV1TRYyj3",
+   "title": "St. Moritz snow depth hits 50cm by New Year's?",
+   "category": "Weather",
+   "source": "MeteoSwiss, St. Moritz station",
+   "sourceUrl": "https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values.html",
+   "rules": "YES if the MeteoSwiss St. Moritz station (SIA) reports a snow depth of 50 cm or more on any day from 2 to 31 December 2026. Otherwise NO.",
+   "deadline": "2027-01-01T00:00:00Z",
+   "startOdds": 45,
+   "liquidity": 40,
+   "tk": "SNOW50"
+  },
+  {
+   "id": "117718738684159888",
+   "call": "HHDZk583juwR5ErbKALRz4HCepwrfYUCekm5SM8qRhha",
+   "title": "GTA VI is 2026's best-selling game in the US?",
+   "category": "Gaming",
+   "source": "Circana, US video game sales 2026",
+   "sourceUrl": "https://www.circana.com/",
+   "rules": "YES if Circana's full-year 2026 US ranking (dollar sales) lists Grand Theft Auto VI at number 1, published by 30 January 2027. If no ranking is published by then, NO.",
+   "deadline": "2027-01-31T00:00:00Z",
+   "startOdds": 82,
+   "liquidity": 60,
+   "tk": "GTA6"
+  },
+  {
+   "id": "117718738738911422",
+   "call": "Fuibqi3qJ3gNihaLcs3Xup8sgcxkAmUVp1igsTKfgSSf",
+   "title": "Fed cuts rates in January?",
+   "category": "Economy",
+   "source": "Federal Reserve, FOMC statement",
+   "sourceUrl": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "rules": "YES if the FOMC statement of the 26-27 January 2027 meeting lowers the federal funds target range. A hold or a hike is NO.",
+   "deadline": "2027-01-28T00:00:00Z",
+   "startOdds": 35,
+   "liquidity": 70,
+   "tk": "FEDJAN"
+  },
+  {
+   "id": "117718738806691686",
+   "call": "49farwqQWVRHN1JfZzsthoJjTjxjYVQqnnHeatvujnXK",
+   "title": "Real Madrid finish top 8 in the UCL league phase?",
+   "category": "Sports",
+   "source": "UEFA.com, league phase table",
+   "sourceUrl": "https://www.uefa.com/uefachampionsleague/standings/",
+   "rules": "YES if Real Madrid finish 1st to 8th in the final 2026/27 UEFA Champions League league-phase table (direct to the round of 16). Otherwise NO.",
+   "deadline": "2027-01-29T00:00:00Z",
+   "startOdds": 62,
+   "liquidity": 50,
+   "tk": "RMTOP8"
+  },
+  {
+   "id": "117718738863446384",
+   "call": "79qf3E4wFqck3YP43V9yQQBFnYsHAPSdwv7H1MLZPZhL",
+   "title": "BONK beats WIF in January?",
+   "category": "Crypto",
+   "source": "CoinGecko, BONK and WIF prices",
+   "sourceUrl": "https://www.coingecko.com/en/coins/bonk",
+   "rules": "YES if BONK's USD price change from 00:00 UTC 1 January to 00:00 UTC 1 February 2027 is higher than dogwifhat (WIF)'s over the same period, on CoinGecko. Otherwise NO.",
+   "deadline": "2027-02-01T00:00:00Z",
+   "startOdds": 48,
+   "liquidity": 40,
+   "tk": "BONKWIF"
+  },
+  {
+   "id": "117718738928661402",
+   "call": "YGsdPCxc6tDQDHJ8HEz5gaUfEoardnnWsdTsjxJjVhX",
+   "title": "Super Bowl LXI goes to overtime?",
+   "category": "Sports",
+   "source": "NFL.com, Super Bowl LXI box score",
+   "sourceUrl": "https://www.nfl.com/",
+   "rules": "YES if Super Bowl LXI (14 February 2027, SoFi Stadium) is tied at the end of regulation and goes to overtime. If the game is postponed past 15 February, NO.",
+   "deadline": "2027-02-15T12:00:00Z",
+   "startOdds": 8,
+   "liquidity": 50,
+   "tk": "SBOT"
+  },
+  {
+   "id": "117718738987185842",
+   "call": "6nieH9WjpMqU84nmHc38MthB7tgpqgCnGz7NK6fBKMDT",
+   "title": "Solana above $100 on 1 March?",
+   "category": "Crypto",
+   "source": "Pyth SOL/USD",
+   "sourceUrl": "https://www.pyth.network/price-feeds/crypto-sol-usd",
+   "rules": "YES if the Pyth SOL/USD price published at 00:00 UTC on 1 March 2027 is at or above $100.00. Otherwise NO.",
+   "deadline": "2027-03-01T00:00:00Z",
+   "startOdds": 14,
+   "liquidity": 80,
+   "tk": "SOL100"
+  }
+ ]
+}
