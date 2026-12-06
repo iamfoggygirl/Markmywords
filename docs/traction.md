@@ -1,6 +1,6 @@
 # Traction on Solana devnet
 
-Generated 2026-12-02 23:26 UTC by `npx tsx scripts/traction.ts`, read-only from `https://api.devnet.solana.com`. The site's [#stats page](https://markmywords.xyz/#stats) runs the same code (`web/stats.js`) live in the browser.
+Generated 2026-12-06 14:07 UTC by `npx tsx scripts/traction.ts`, read-only from `https://api.devnet.solana.com`. The site's [#stats page](https://markmywords.xyz/#stats) runs the same code (`web/stats.js`) live in the browser.
 
 Mark is a hackathon build on devnet with test USDC (mUSDC). Every number below is on-chain and linked. Headline numbers count only wallets that are not ours: every wallet the Mark team controls is hardcoded in `web/stats.js` and its activity is reported on a separate line.
 
@@ -8,18 +8,18 @@ Mark is a hackathon build on devnet with test USDC (mUSDC). Every number below i
 
 | Metric | Users | Team and test activity, excluded |
 |---|---|---|
-| Unique wallets | **0** | 16 |
-| Traders | 0 | 12 |
-| Trades (pm-AMM swaps) | **0** | 50 |
-| Volume (USDC leg, gross) | **$0.00** | $670.55 |
-| pm-AMM fees generated (2%) | **$0.00** | $13.41 |
-| to the Predict DAO (50%) | $0.00 | $6.71 |
-| to callers (80% of the call's 50%) | $0.00 | $5.36 |
-| to the Mark treasury, accrued (20% of the call's 50%) | $0.00 | $1.34 |
+| Unique wallets | **1** | 16 |
+| Traders | 1 | 12 |
+| Trades (pm-AMM swaps) | **3** | 50 |
+| Volume (USDC leg, gross) | **$25.39** | $670.55 |
+| pm-AMM fees generated (2%) | **$0.51** | $13.41 |
+| to the Predict DAO (50%) | $0.25 | $6.71 |
+| to callers (80% of the call's 50%) | $0.20 | $5.36 |
+| to the Mark treasury, accrued (20% of the call's 50%) | $0.05 | $1.34 |
 | Liquidity seeded | $0.00 | $1,300.00 |
 | Markets launched | 0 | 27 |
 
-All markets: 27 launched, 4 settled, 18 open, 5 awaiting a result. 86 transactions parsed.
+All markets: 27 launched, 4 settled, 17 open, 6 awaiting a result. 92 transactions parsed.
 
 Mark treasury balance (claimed, on-chain, from all activity): $0.40 ([E85X…E3nc](https://explorer.solana.com/address/E85XKjZrzhwQirW98oVuRPEMKjmoAharJqv2a9EqE3nc?cluster=devnet)).
 
@@ -29,20 +29,20 @@ Programs: Mark [`5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt`](https://explorer
 
 | # | Market | Status | User trades | User volume | Team and test trades | Team and test volume | Call | pm-AMM market |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Mark devnet demo: judge call *(test)* | YES won | 0 | $0.00 | 2 | $80.00 | [7U5Y…noGx](https://explorer.solana.com/address/7U5YYtTv4q33r7g3XJWTme7DvvheZ2y5tR3mtufXnoGx?cluster=devnet) | [129P…55wf](https://explorer.solana.com/address/129PAWGJEfcEZLkejBRXvi9CnKKAtY5z4chgvovf55wf?cluster=devnet) |
-| 2 | Bitcoin closes the year above $65K? | Open | 0 | $0.00 | 5 | $51.39 | [D5sL…KhYp](https://explorer.solana.com/address/D5sLBqZHPvQvAQcA7D1dm6ENWDGLJUrSQrDVWfGwKhYp?cluster=devnet) | [EAFs…wPAc](https://explorer.solana.com/address/EAFsAk1sStEtZJtHVo5xPhDcM8JFMrWs67GwXHDTwPAc?cluster=devnet) |
-| 3 | Two-browser test 212024: will the judge say YES? *(test)* | Awaiting result | 0 | $0.00 | 2 | $50.00 | [5yJk…yXPQ](https://explorer.solana.com/address/5yJkZfQP3nKMYgH1jipj6wL72JvCJY6hPW4gceKZyXPQ?cluster=devnet) | [Dkbr…2PeH](https://explorer.solana.com/address/DkbrEaEehjAxKLpjQTFeos4N8vbPgGzu3vL46vRm2PeH?cluster=devnet) |
-| 4 | Two-browser test 212355: will the judge say YES? *(test)* | YES won | 0 | $0.00 | 2 | $50.00 | [9kMQ…nJhv](https://explorer.solana.com/address/9kMQBkAgGuRkox6nt4iRsMrdjTjhbxFprXmST7iTnJhv?cluster=devnet) | [FaCw…LYx2](https://explorer.solana.com/address/FaCwGXurWpp7WC68ns6CsvtCNKE9NxBy9i3wmzgYLYx2?cluster=devnet) |
-| 5 | Two-browser test 155746: will the judge say YES? *(test)* | YES won | 0 | $0.00 | 2 | $50.00 | [GxpA…UiuH](https://explorer.solana.com/address/GxpAKYqyRJ7xJX26ZJHgAxzXsxheo1boMjNBkXhSUiuH?cluster=devnet) | [9RR4…saoq](https://explorer.solana.com/address/9RR4eJ1aYk1jWgViZiTzUR7gL68Fbo9pD3VyNJEKsaoq?cluster=devnet) |
-| 6 | Solana above $100 on 1 March? | Open | 0 | $0.00 | 3 | $46.00 | [6nie…KMDT](https://explorer.solana.com/address/6nieH9WjpMqU84nmHc38MthB7tgpqgCnGz7NK6fBKMDT?cluster=devnet) | [DhFG…2ayU](https://explorer.solana.com/address/DhFGat8avBXxyBJdgygh7BLGMsmswDS1GJbyf7Us2ayU?cluster=devnet) |
-| 7 | St. Moritz snow depth hits 50cm by New Year's? | Open | 0 | $0.00 | 3 | $42.05 | [J2Yo…Yyj3](https://explorer.solana.com/address/J2YozhsWMEvGUiNUdaGUYtsVANaRyFrZUF3TV1TRYyj3?cluster=devnet) | [BgzE…LXAH](https://explorer.solana.com/address/BgzEC4PjVP2WGhYoGSkSK6mRKjiQH4kJxd5wMfzPLXAH?cluster=devnet) |
-| 8 | Raydium tops Solana DEX volume this week? | Open | 0 | $0.00 | 4 | $38.15 | [BRtq…EWwU](https://explorer.solana.com/address/BRtqGrxztn9XJHuX5kSdNXBrHqpW6grPe38gMaR7EWwU?cluster=devnet) | [ExiE…rDfF](https://explorer.solana.com/address/ExiEp3vG2e1kuRdaxKhriyCEMEq7Uppk6oQg6ziDrDfF?cluster=devnet) |
-| 9 | BONK beats WIF in January? | Open | 0 | $0.00 | 4 | $30.54 | [79qf…PZhL](https://explorer.solana.com/address/79qf3E4wFqck3YP43V9yQQBFnYsHAPSdwv7H1MLZPZhL?cluster=devnet) | [7eqZ…Fx6E](https://explorer.solana.com/address/7eqZ2jhJZzLAZArZVQt9Tvq7ASjGE6VAyrr7L4gQFx6E?cluster=devnet) |
-| 10 | Bet: I ship devnet mode today 213428 *(test)* | Open | 0 | $0.00 | 2 | $30.00 | [FgXB…VwZt](https://explorer.solana.com/address/FgXBGEyxbLE86gesUx2SdUEpkNjsLfpJEepV1Je4VwZt?cluster=devnet) | [FEGT…JF5X](https://explorer.solana.com/address/FEGTcxLsXcPzfFo6rU6hPgVbWsk7rYTmCiKxPj2MJF5X?cluster=devnet) |
-| 11 | Bet: I ship devnet mode today 1613 *(test)* | Open | 0 | $0.00 | 2 | $30.00 | [H85J…pJwn](https://explorer.solana.com/address/H85JCmKm2FVURYhFe4iPEeQUUSMAj2zuNVKXqzXEpJwn?cluster=devnet) | [DcY7…QhqQ](https://explorer.solana.com/address/DcY7tFBuUPygqu9K6ikkkQ9EsdzWfyLgtcdbnmkSQhqQ?cluster=devnet) |
-| 12 | ETH above $1,700 on Friday? | Open | 0 | $0.00 | 3 | $22.23 | [7Epo…BHBb](https://explorer.solana.com/address/7EpoU6iiyReyMax33wgkbypa1NYtWAec1e1tGYVqBHBb?cluster=devnet) | [8Jcv…AcbN](https://explorer.solana.com/address/8JcvxEFVAWC7mh4ArGfXxBpwjmkJ5TmdV2nUwk6YAcbN?cluster=devnet) |
-| 13 | Will the judge say Mark ships the walkthrough today? | YES won | 0 | $0.00 | 1 | $20.00 | [9MZt…sgFy](https://explorer.solana.com/address/9MZth1gFfJTLvVv2zXDRxbzwZyrC4R9AFVRjrnPcsgFy?cluster=devnet) | [Cpca…MJVD](https://explorer.solana.com/address/CpcanXiHxRuHgSWh5VPJ322P2dwhAv8yC8BWRKE3MJVD?cluster=devnet) |
-| 14 | Real Madrid finish top 8 in the UCL league phase? | Open | 0 | $0.00 | 2 | $15.06 | [49fa…jnXK](https://explorer.solana.com/address/49farwqQWVRHN1JfZzsthoJjTjxjYVQqnnHeatvujnXK?cluster=devnet) | [Gz4f…BeVG](https://explorer.solana.com/address/Gz4fv2TjFDzBrATjYA4PuFN871jyMurbNiJ77beGBeVG?cluster=devnet) |
+| 1 | Real Madrid finish top 8 in the UCL league phase? | Open | 3 | $25.39 | 2 | $15.06 | [49fa…jnXK](https://explorer.solana.com/address/49farwqQWVRHN1JfZzsthoJjTjxjYVQqnnHeatvujnXK?cluster=devnet) | [Gz4f…BeVG](https://explorer.solana.com/address/Gz4fv2TjFDzBrATjYA4PuFN871jyMurbNiJ77beGBeVG?cluster=devnet) |
+| 2 | Mark devnet demo: judge call *(test)* | YES won | 0 | $0.00 | 2 | $80.00 | [7U5Y…noGx](https://explorer.solana.com/address/7U5YYtTv4q33r7g3XJWTme7DvvheZ2y5tR3mtufXnoGx?cluster=devnet) | [129P…55wf](https://explorer.solana.com/address/129PAWGJEfcEZLkejBRXvi9CnKKAtY5z4chgvovf55wf?cluster=devnet) |
+| 3 | Bitcoin closes the year above $65K? | Open | 0 | $0.00 | 5 | $51.39 | [D5sL…KhYp](https://explorer.solana.com/address/D5sLBqZHPvQvAQcA7D1dm6ENWDGLJUrSQrDVWfGwKhYp?cluster=devnet) | [EAFs…wPAc](https://explorer.solana.com/address/EAFsAk1sStEtZJtHVo5xPhDcM8JFMrWs67GwXHDTwPAc?cluster=devnet) |
+| 4 | Two-browser test 212024: will the judge say YES? *(test)* | Awaiting result | 0 | $0.00 | 2 | $50.00 | [5yJk…yXPQ](https://explorer.solana.com/address/5yJkZfQP3nKMYgH1jipj6wL72JvCJY6hPW4gceKZyXPQ?cluster=devnet) | [Dkbr…2PeH](https://explorer.solana.com/address/DkbrEaEehjAxKLpjQTFeos4N8vbPgGzu3vL46vRm2PeH?cluster=devnet) |
+| 5 | Two-browser test 212355: will the judge say YES? *(test)* | YES won | 0 | $0.00 | 2 | $50.00 | [9kMQ…nJhv](https://explorer.solana.com/address/9kMQBkAgGuRkox6nt4iRsMrdjTjhbxFprXmST7iTnJhv?cluster=devnet) | [FaCw…LYx2](https://explorer.solana.com/address/FaCwGXurWpp7WC68ns6CsvtCNKE9NxBy9i3wmzgYLYx2?cluster=devnet) |
+| 6 | Two-browser test 155746: will the judge say YES? *(test)* | YES won | 0 | $0.00 | 2 | $50.00 | [GxpA…UiuH](https://explorer.solana.com/address/GxpAKYqyRJ7xJX26ZJHgAxzXsxheo1boMjNBkXhSUiuH?cluster=devnet) | [9RR4…saoq](https://explorer.solana.com/address/9RR4eJ1aYk1jWgViZiTzUR7gL68Fbo9pD3VyNJEKsaoq?cluster=devnet) |
+| 7 | Solana above $100 on 1 March? | Open | 0 | $0.00 | 3 | $46.00 | [6nie…KMDT](https://explorer.solana.com/address/6nieH9WjpMqU84nmHc38MthB7tgpqgCnGz7NK6fBKMDT?cluster=devnet) | [DhFG…2ayU](https://explorer.solana.com/address/DhFGat8avBXxyBJdgygh7BLGMsmswDS1GJbyf7Us2ayU?cluster=devnet) |
+| 8 | St. Moritz snow depth hits 50cm by New Year's? | Open | 0 | $0.00 | 3 | $42.05 | [J2Yo…Yyj3](https://explorer.solana.com/address/J2YozhsWMEvGUiNUdaGUYtsVANaRyFrZUF3TV1TRYyj3?cluster=devnet) | [BgzE…LXAH](https://explorer.solana.com/address/BgzEC4PjVP2WGhYoGSkSK6mRKjiQH4kJxd5wMfzPLXAH?cluster=devnet) |
+| 9 | Raydium tops Solana DEX volume this week? | Open | 0 | $0.00 | 4 | $38.15 | [BRtq…EWwU](https://explorer.solana.com/address/BRtqGrxztn9XJHuX5kSdNXBrHqpW6grPe38gMaR7EWwU?cluster=devnet) | [ExiE…rDfF](https://explorer.solana.com/address/ExiEp3vG2e1kuRdaxKhriyCEMEq7Uppk6oQg6ziDrDfF?cluster=devnet) |
+| 10 | BONK beats WIF in January? | Open | 0 | $0.00 | 4 | $30.54 | [79qf…PZhL](https://explorer.solana.com/address/79qf3E4wFqck3YP43V9yQQBFnYsHAPSdwv7H1MLZPZhL?cluster=devnet) | [7eqZ…Fx6E](https://explorer.solana.com/address/7eqZ2jhJZzLAZArZVQt9Tvq7ASjGE6VAyrr7L4gQFx6E?cluster=devnet) |
+| 11 | Bet: I ship devnet mode today 213428 *(test)* | Open | 0 | $0.00 | 2 | $30.00 | [FgXB…VwZt](https://explorer.solana.com/address/FgXBGEyxbLE86gesUx2SdUEpkNjsLfpJEepV1Je4VwZt?cluster=devnet) | [FEGT…JF5X](https://explorer.solana.com/address/FEGTcxLsXcPzfFo6rU6hPgVbWsk7rYTmCiKxPj2MJF5X?cluster=devnet) |
+| 12 | Bet: I ship devnet mode today 1613 *(test)* | Open | 0 | $0.00 | 2 | $30.00 | [H85J…pJwn](https://explorer.solana.com/address/H85JCmKm2FVURYhFe4iPEeQUUSMAj2zuNVKXqzXEpJwn?cluster=devnet) | [DcY7…QhqQ](https://explorer.solana.com/address/DcY7tFBuUPygqu9K6ikkkQ9EsdzWfyLgtcdbnmkSQhqQ?cluster=devnet) |
+| 13 | ETH above $1,700 on Friday? | Awaiting result | 0 | $0.00 | 3 | $22.23 | [7Epo…BHBb](https://explorer.solana.com/address/7EpoU6iiyReyMax33wgkbypa1NYtWAec1e1tGYVqBHBb?cluster=devnet) | [8Jcv…AcbN](https://explorer.solana.com/address/8JcvxEFVAWC7mh4ArGfXxBpwjmkJ5TmdV2nUwk6YAcbN?cluster=devnet) |
+| 14 | Will the judge say Mark ships the walkthrough today? *(test)* | YES won | 0 | $0.00 | 1 | $20.00 | [9MZt…sgFy](https://explorer.solana.com/address/9MZth1gFfJTLvVv2zXDRxbzwZyrC4R9AFVRjrnPcsgFy?cluster=devnet) | [Cpca…MJVD](https://explorer.solana.com/address/CpcanXiHxRuHgSWh5VPJ322P2dwhAv8yC8BWRKE3MJVD?cluster=devnet) |
 | 15 | Bet: I ship devnet mode today 2132 *(test)* | Open | 0 | $0.00 | 1 | $15.00 | [2atk…syfW](https://explorer.solana.com/address/2atkQva21rtZUyXiPYHJiAHPZEndL4BFaTnK2mZxsyfW?cluster=devnet) | [G5YC…4UJE](https://explorer.solana.com/address/G5YCDCM68Yg55QbD7dotdJQkFCVrR8GFvsF11va54UJE?cluster=devnet) |
 | 16 | Bet: I ship devnet mode today 2133 *(test)* | Open | 0 | $0.00 | 1 | $15.00 | [4H7X…b2Jw](https://explorer.solana.com/address/4H7X9oBEUdDVpaGX2gHDP9U1gtenuZUhiYZGGJAGb2Jw?cluster=devnet) | [Diuh…mUcw](https://explorer.solana.com/address/DiuhfH3yHL5TQ2otNGsmDpgaqw34ouxkXpyQZszsmUcw?cluster=devnet) |
 | 17 | Bet: I ship devnet mode today 2132 *(test)* | Open | 0 | $0.00 | 1 | $15.00 | [4kkd…JBVG](https://explorer.solana.com/address/4kkdTmMkLH9BPBapg1wBB9fa1Yj4vGaWMvj5zgQWJBVG?cluster=devnet) | [713K…2PHv](https://explorer.solana.com/address/713KXN9oQ33wSfCEXanygYywxnp7hiaYZsWTLu1h2PHv?cluster=devnet) |
@@ -62,6 +62,7 @@ Programs: Mark [`5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt`](https://explorer
 | Day (UTC) | User trades | User volume | Users | Team and test trades | Team and test volume |
 |---|---|---|---|---|---|
 | 2026-12-02 | 0 | $0.00 | 0 | 50 | $670.55 |
+| 2026-12-05 | 3 | $25.39 | 1 | 0 | $0.00 |
 
 ## Team and test wallets
 
