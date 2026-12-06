@@ -167,7 +167,7 @@ footer{border-top:1px solid var(--ln);margin-top:80px}
 .cur.big .r{width:62px;height:62px;margin:-31px 0 0 -31px;background:#fff}.cur.big .d{opacity:0}
 .cur.down .r{width:22px;height:22px;margin:-11px 0 0 -11px}
 .cur.txt .r{width:3px;height:26px;margin:-13px 0 0 -1.5px;border-radius:2px;background:#fff}
-.cur.out{opacity:0}
+.cur{transition:opacity .2s}.cur.out{opacity:0}
 @media (pointer:fine){.cur{display:block}body.cc,body.cc a,body.cc button,body.cc label,body.cc select,body.cc summary{cursor:none}}
 /* responsive */
 @media(max-width:1080px){.term{grid-template-columns:minmax(0,1fr)}.ticket{position:static!important}}
