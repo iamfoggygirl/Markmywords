@@ -31,7 +31,9 @@ const PYTH_RECEIVER = new PublicKey('rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ
 const WORMHOLE = new PublicKey('HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ'); // core bridge used by the Pyth receiver
 const FAUCET = 'https://pm-amm-devnet.vercel.app/api/faucet';
 const SOL_FAUCET = 'https://faucet.solana.com';
-const HERMES = ['https://hermes.pyth.network', 'https://hermes-beta.pyth.network'];
+// Pyth Hermes needs an API key since Aug 2026: the site's own /hermes proxy adds it server-side.
+// Outside a browser (scripts) there is no proxy, so the public hosts are tried as before.
+const HERMES = [...(typeof location !== 'undefined' && /^https?:/.test(location.protocol) ? [location.origin + '/hermes'] : []), 'https://hermes.pyth.network', 'https://hermes-beta.pyth.network'];
 const FEEDS = {
   'SOL/USD': 'ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d',
   'BTC/USD': 'e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43',
