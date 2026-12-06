@@ -314,3 +314,7 @@ footer{border-top:1px solid var(--ln);margin-top:80px}
 html.flip #theme svg{transform:rotate(200deg)}
 html.flash body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:98;background:var(--ice);animation:flash .5s ease-out both}
 @keyframes flash{0%{opacity:.18}100%{opacity:0}}
+/* light theme: the home hero photo stays dark, so keep the logo light until the bar turns solid */
+[data-theme=light] .nav:not(.solid) .logo{color:#F3F7FA}
+[data-theme=light] .nav:not(.solid) .logo .loop{stroke:#A9DDFF}
+.nav .logo,.nav .logo .loop{transition:color .25s,stroke .25s}
