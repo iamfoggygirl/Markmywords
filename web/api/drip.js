@@ -2,8 +2,8 @@
  * Gas drip for devnet testers: POST { wallet } -> sends 0.1 devnet SOL once per wallet (enough to launch a
  * market: launching moves ~0.06 SOL of pool rent).
  * Paid from a dedicated devnet-only wallet (DRIP_SECRET_KEY, JSON array) so testers never need a faucet.
- * Limits: once per wallet, 5 wallets per IP per day (Upstash Redis), and skipped if the wallet already
- * holds >= 0.1 SOL.
+ * Limits: once per wallet (with an atomic lock), 5 wallets per network per day (Upstash Redis), skipped if
+ * the wallet already holds >= 0.1 SOL, and off entirely when storage is not connected.
  */
 import { kvReady, kv } from './_kv.js';
 import nacl from 'tweetnacl';
@@ -23,16 +23,21 @@ export async function POST(req) {
   try { id = String((await req.json()).wallet); to = b58d(id); if (to.length !== 32) throw 0; } catch { return json(400, { error: 'Invalid wallet address' }); }
   const key = process.env.DRIP_SECRET_KEY;
   if (!key) return json(503, { error: 'Gas drip is not configured' });
-  if (kvReady && (await kv('GET', 'drip:' + WKEY(id)))) return json(200, { ok: true, skipped: 'already dripped' });
-  const ip = (req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim();
+  // Without storage there is no way to enforce the limits, so the drip stays off.
+  if (!kvReady) return json(503, { error: 'Gas drip is not configured' });
+  if (await kv('GET', 'drip:' + WKEY(id))) return json(200, { ok: true, skipped: 'already dripped' });
+  const ip = (req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim();
   const day = new Date().toISOString().slice(0, 10);
   const ipKey = `drip:ip:${day}:${ip}`;
-  const used = kvReady ? Number((await kv('GET', ipKey)) || 0) : 0;
-  if (used >= 5) return json(429, { error: 'Daily limit reached for this network' });
   if ((await rpc('getBalance', [id, { commitment: 'confirmed' }])).value >= ENOUGH) {
     // Not recorded: the wallet can still claim its one top-up later, once it runs low.
     return json(200, { ok: true, skipped: 'wallet already has gas' });
   }
+  // Atomic: one in-flight drip per wallet, and the per-network counter is counted before sending.
+  if (!(await kv('SET', 'drip:lock:' + id, '1', 'NX', 'EX', 60))) return json(429, { error: 'A drip for this wallet is already on its way' });
+  const used = Number(await kv('INCR', ipKey));
+  if (used === 1) await kv('EXPIRE', ipKey, 172800);
+  if (used > 5) { await kv('DEL', 'drip:lock:' + id); return json(429, { error: 'Daily limit reached for this network' }); }
   const sk = Uint8Array.from(JSON.parse(key)); const from = sk.slice(32);
   try {
     const bh = b58d((await rpc('getLatestBlockhash', [{ commitment: 'confirmed' }])).value.blockhash);
@@ -42,7 +47,7 @@ export async function POST(req) {
     const wire = Uint8Array.from([1, ...sigB, ...msg]);
     const sig = await rpc('sendTransaction', [Buffer.from(wire).toString('base64'), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
     for (let i = 0; i < 20; i++) { const st = (await rpc('getSignatureStatuses', [[sig]])).value[0]; if (st && (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized')) break; await new Promise((r) => setTimeout(r, 700)); }
-    if (kvReady) { await kv('SET', 'drip:' + WKEY(id), sig); await kv('SET', ipKey, String(used + 1), 'EX', 172800); }
+    await kv('SET', 'drip:' + WKEY(id), sig);
     return json(200, { ok: true, sol: AMOUNT / LAMPORTS_PER_SOL, signature: sig });
-  } catch (e) { return json(502, { error: 'Drip failed, try again shortly' }); }
+  } catch (e) { await kv('DEL', 'drip:lock:' + id).catch(() => {}); return json(502, { error: 'Drip failed, try again shortly' }); }
 }
