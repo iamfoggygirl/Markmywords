@@ -4,6 +4,8 @@
   "description": "Static site, no build step. Serverless functions live in api/ (Vercel).",
   "type": "module",
   "dependencies": {
-    "tweetnacl": "^1.0.3"
+    "tweetnacl": "^1.0.3",
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0"
   }
 }

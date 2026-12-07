@@ -1,6 +1,6 @@
 # Traction on Solana devnet
 
-Generated 2026-12-06 14:07 UTC by `npx tsx scripts/traction.ts`, read-only from `https://api.devnet.solana.com`. The site's [#stats page](https://markmywords.xyz/#stats) runs the same code (`web/stats.js`) live in the browser.
+Generated 2026-12-07 12:51 UTC by `npx tsx scripts/traction.ts`, read-only from `https://api.devnet.solana.com`. The site's [#stats page](https://markmywords.xyz/#stats) runs the same code (`web/stats.js`) live in the browser.
 
 Mark is a hackathon build on devnet with test USDC (mUSDC). Every number below is on-chain and linked. Headline numbers count only wallets that are not ours: every wallet the Mark team controls is hardcoded in `web/stats.js` and its activity is reported on a separate line.
 
@@ -19,7 +19,7 @@ Mark is a hackathon build on devnet with test USDC (mUSDC). Every number below i
 | Liquidity seeded | $0.00 | $1,300.00 |
 | Markets launched | 0 | 27 |
 
-All markets: 27 launched, 4 settled, 17 open, 6 awaiting a result. 92 transactions parsed.
+All markets: 27 launched, 4 settled, 16 open, 7 awaiting a result. 92 transactions parsed.
 
 Mark treasury balance (claimed, on-chain, from all activity): $0.40 ([E85X…E3nc](https://explorer.solana.com/address/E85XKjZrzhwQirW98oVuRPEMKjmoAharJqv2a9EqE3nc?cluster=devnet)).
 
@@ -37,7 +37,7 @@ Programs: Mark [`5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt`](https://explorer
 | 6 | Two-browser test 155746: will the judge say YES? *(test)* | YES won | 0 | $0.00 | 2 | $50.00 | [GxpA…UiuH](https://explorer.solana.com/address/GxpAKYqyRJ7xJX26ZJHgAxzXsxheo1boMjNBkXhSUiuH?cluster=devnet) | [9RR4…saoq](https://explorer.solana.com/address/9RR4eJ1aYk1jWgViZiTzUR7gL68Fbo9pD3VyNJEKsaoq?cluster=devnet) |
 | 7 | Solana above $100 on 1 March? | Open | 0 | $0.00 | 3 | $46.00 | [6nie…KMDT](https://explorer.solana.com/address/6nieH9WjpMqU84nmHc38MthB7tgpqgCnGz7NK6fBKMDT?cluster=devnet) | [DhFG…2ayU](https://explorer.solana.com/address/DhFGat8avBXxyBJdgygh7BLGMsmswDS1GJbyf7Us2ayU?cluster=devnet) |
 | 8 | St. Moritz snow depth hits 50cm by New Year's? | Open | 0 | $0.00 | 3 | $42.05 | [J2Yo…Yyj3](https://explorer.solana.com/address/J2YozhsWMEvGUiNUdaGUYtsVANaRyFrZUF3TV1TRYyj3?cluster=devnet) | [BgzE…LXAH](https://explorer.solana.com/address/BgzEC4PjVP2WGhYoGSkSK6mRKjiQH4kJxd5wMfzPLXAH?cluster=devnet) |
-| 9 | Raydium tops Solana DEX volume this week? | Open | 0 | $0.00 | 4 | $38.15 | [BRtq…EWwU](https://explorer.solana.com/address/BRtqGrxztn9XJHuX5kSdNXBrHqpW6grPe38gMaR7EWwU?cluster=devnet) | [ExiE…rDfF](https://explorer.solana.com/address/ExiEp3vG2e1kuRdaxKhriyCEMEq7Uppk6oQg6ziDrDfF?cluster=devnet) |
+| 9 | Raydium tops Solana DEX volume this week? | Awaiting result | 0 | $0.00 | 4 | $38.15 | [BRtq…EWwU](https://explorer.solana.com/address/BRtqGrxztn9XJHuX5kSdNXBrHqpW6grPe38gMaR7EWwU?cluster=devnet) | [ExiE…rDfF](https://explorer.solana.com/address/ExiEp3vG2e1kuRdaxKhriyCEMEq7Uppk6oQg6ziDrDfF?cluster=devnet) |
 | 10 | BONK beats WIF in January? | Open | 0 | $0.00 | 4 | $30.54 | [79qf…PZhL](https://explorer.solana.com/address/79qf3E4wFqck3YP43V9yQQBFnYsHAPSdwv7H1MLZPZhL?cluster=devnet) | [7eqZ…Fx6E](https://explorer.solana.com/address/7eqZ2jhJZzLAZArZVQt9Tvq7ASjGE6VAyrr7L4gQFx6E?cluster=devnet) |
 | 11 | Bet: I ship devnet mode today 213428 *(test)* | Open | 0 | $0.00 | 2 | $30.00 | [FgXB…VwZt](https://explorer.solana.com/address/FgXBGEyxbLE86gesUx2SdUEpkNjsLfpJEepV1Je4VwZt?cluster=devnet) | [FEGT…JF5X](https://explorer.solana.com/address/FEGTcxLsXcPzfFo6rU6hPgVbWsk7rYTmCiKxPj2MJF5X?cluster=devnet) |
 | 12 | Bet: I ship devnet mode today 1613 *(test)* | Open | 0 | $0.00 | 2 | $30.00 | [H85J…pJwn](https://explorer.solana.com/address/H85JCmKm2FVURYhFe4iPEeQUUSMAj2zuNVKXqzXEpJwn?cluster=devnet) | [DcY7…QhqQ](https://explorer.solana.com/address/DcY7tFBuUPygqu9K6ikkkQ9EsdzWfyLgtcdbnmkSQhqQ?cluster=devnet) |
