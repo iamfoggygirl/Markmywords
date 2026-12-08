@@ -8,8 +8,8 @@
  */
 (function () {
   'use strict';
-  // Helius first (fast, generous limits); the public devnet RPC is the automatic fallback.
-  var RPC_MAIN = 'https://devnet.helius-rpc.com/?api-key=4d87e576-4491-4fcf-9e71-38386ef5071a', RPC_PUBLIC = 'https://api.devnet.solana.com', RPC = RPC_MAIN, rpcDown = false;
+  // Our /api/rpc proxy (Helius, key kept on the server) first; the public devnet RPC is the automatic fallback.
+  var RPC_MAIN = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? location.origin + '/api/rpc' : 'https://api.devnet.solana.com'), RPC_PUBLIC = 'https://api.devnet.solana.com', RPC = RPC_MAIN, rpcDown = false;
   function rpcFetch(opts) {
     if (rpcDown) return fetch(RPC_PUBLIC, opts);
     return fetch(RPC_MAIN, opts).then(function (r) {

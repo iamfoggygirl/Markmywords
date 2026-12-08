@@ -110,7 +110,7 @@ cargo test -p mark --lib                    # 17 unit tests
 | Setting | Value |
 |---|---|
 | Root directory | `web` |
-| Environment | `ADMIN_PUBKEYS`, `DRIP_SECRET_KEY`, plus Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) |
+| Environment | `ADMIN_PUBKEYS`, `DRIP_SECRET_KEY`, `PYTH_API_KEY` (live prices, via `/api/hermes`), `HELIUS_API_KEY` (RPC, via `/api/rpc`; falls back to the public devnet RPC without it), plus Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Every key stays on the server. |
 
 ## Licence
 

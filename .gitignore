@@ -14,7 +14,7 @@ scripts/__pycache__/
 
 node_modules
 .keys/
-scripts/.loadtest.ts
+scripts/.*.ts
 
 .vercel
 web/node_modules

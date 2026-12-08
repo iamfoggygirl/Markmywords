@@ -18,9 +18,9 @@ import { ed25519 } from '@noble/curves/ed25519';
 if (typeof globalThis.Buffer === 'undefined') globalThis.Buffer = Buffer;
 
 // ------------------------------------------------------------------ constants
-const RPC_MAIN = 'https://devnet.helius-rpc.com/?api-key=4d87e576-4491-4fcf-9e71-38386ef5071a', RPC_PUBLIC = 'https://api.devnet.solana.com';
+const RPC_MAIN = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) ? location.origin + '/api/rpc' : 'https://api.devnet.solana.com', RPC_PUBLIC = 'https://api.devnet.solana.com';
 let RPC = RPC_MAIN, rpcDown = false;
-// Helius first; on an auth, server or network error every later request goes to the public devnet RPC.
+// Our /api/rpc proxy (Helius, key on the server) first; on an auth, server or network error every later request goes to the public devnet RPC.
 const rpcFetch = (url, init) => {
   if (rpcDown) return fetch(RPC_PUBLIC, init);
   return fetch(RPC_MAIN, init).then((r) => {
