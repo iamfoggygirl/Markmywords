@@ -8,7 +8,15 @@
  */
 (function () {
   'use strict';
-  var RPC = 'https://api.devnet.solana.com';
+  // Helius first (fast, generous limits); the public devnet RPC is the automatic fallback.
+  var RPC_MAIN = 'https://devnet.helius-rpc.com/?api-key=4d87e576-4491-4fcf-9e71-38386ef5071a', RPC_PUBLIC = 'https://api.devnet.solana.com', RPC = RPC_MAIN, rpcDown = false;
+  function rpcFetch(opts) {
+    if (rpcDown) return fetch(RPC_PUBLIC, opts);
+    return fetch(RPC_MAIN, opts).then(function (r) {
+      if (r.status === 401 || r.status === 403 || r.status >= 500) { rpcDown = true; RPC = RPC_PUBLIC; return fetch(RPC_PUBLIC, opts); }
+      return r;
+    }, function () { rpcDown = true; RPC = RPC_PUBLIC; return fetch(RPC_PUBLIC, opts); });
+  }
   var PROGRAM = '5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt';
   var PM_AMM = 'GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y';
   var CALL_DISC = [62, 231, 169, 58, 154, 150, 83, 196];   // sha256("account:Call")[..8]
@@ -103,7 +111,7 @@
   function rpc(method, params) {
     var attempt = 0;
     function go() {
-      return fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method: method, params: params }) })
+      return rpcFetch({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method: method, params: params }) })
         .then(function (res) {
           if (res.status === 429 && attempt < 4) { attempt++; return new Promise(function (ok) { setTimeout(ok, 600 * Math.pow(2, attempt)); }).then(go); }
           if (!res.ok) throw new Error(method + ': HTTP ' + res.status);
@@ -222,7 +230,7 @@
       '<button class="chip" data-md-refresh type="button">Refresh</button></div>' +
       '<div class="dim" style="font-size:13px;margin-top:6px">Every call below is a real account on Solana devnet, read straight from the chain. Markets run on the pm-AMM (' + a(ex('address', PM_AMM), short(PM_AMM)) + ') with devnet mUSDC.</div>' +
       '<div style="margin-top:14px">' + body + '</div>' +
-      '<p class="dim" style="font-size:12px;margin:10px 0 8px">' + (updated ? 'Updated ' + new Date().toLocaleTimeString() + ' from ' + esc(RPC) + '. ' : '') + 'Read-only: nothing here signs or sends a transaction.</p></div>';
+      '<p class="dim" style="font-size:12px;margin:10px 0 8px">' + (updated ? 'Updated ' + new Date().toLocaleTimeString() + ' from Solana devnet. ' : '') + 'Read-only: nothing here signs or sends a transaction.</p></div>';
   }
   var HEAD = '<thead><tr><th>Call</th><th>Status</th><th>Deadline</th><th>YES price</th><th class="r">Txs</th></tr></thead>';
   function skeleton() {

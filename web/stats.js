@@ -20,7 +20,15 @@
  * sessionStorage for 60 s. Every RPC call retries with exponential backoff and jitter. */
 (function (root) {
   'use strict';
-  var RPC = 'https://api.devnet.solana.com';
+  // Helius first (fast, generous limits); the public devnet RPC is the automatic fallback.
+  var RPC_MAIN = 'https://devnet.helius-rpc.com/?api-key=4d87e576-4491-4fcf-9e71-38386ef5071a', RPC_PUBLIC = 'https://api.devnet.solana.com', RPC = RPC_MAIN, rpcDown = false;
+  function rpcFetch(opts) {
+    if (rpcDown) return fetch(RPC_PUBLIC, opts);
+    return fetch(RPC_MAIN, opts).then(function (r) {
+      if (r.status === 401 || r.status === 403 || r.status >= 500) { rpcDown = true; RPC = RPC_PUBLIC; return fetch(RPC_PUBLIC, opts); }
+      return r;
+    }, function () { rpcDown = true; RPC = RPC_PUBLIC; return fetch(RPC_PUBLIC, opts); });
+  }
   var PROGRAM = '5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt';
   var PM_AMM = 'GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y';
   var MUSDC = '3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ';
@@ -39,13 +47,14 @@
   function setJ(s, k, v) { try { s && s.setItem(k, JSON.stringify(v)); } catch (e) { /* quota: fine */ } }
 
   // ---------- RPC with backoff and a small concurrency limit ----------
-  var rid = 0, inflight = 0, queue = [], LIMIT = 2, GAP = 140, lastStart = 0;
+  var rid = 0, inflight = 0, queue = [], lastStart = 0;
+  var LIM = function () { return rpcDown ? 2 : 6; }, GAPF = function () { return rpcDown ? 140 : 25; };
   var sleep = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
   // At most LIMIT requests in flight and one new request every GAP ms: the public devnet RPC answers
   // short bursts with 429s, and pacing is faster overall than retrying.
   function slot() {
-    return new Promise(function (ok) { if (inflight < LIMIT) { inflight++; ok(); } else queue.push(ok); }).then(function () {
-      var now = Date.now(), at = Math.max(now, lastStart + GAP); lastStart = at;
+    return new Promise(function (ok) { if (inflight < LIM()) { inflight++; ok(); } else queue.push(ok); }).then(function () {
+      var now = Date.now(), at = Math.max(now, lastStart + GAPF()); lastStart = at;
       return at > now ? sleep(at - now) : null;
     });
   }
@@ -70,7 +79,7 @@
     return slot().then(function () {
       var attempt = 0;
       function go() {
-        return fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+        return rpcFetch({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
           .then(function (res) {
             if ((res.status === 429 || res.status >= 500) && attempt < 8) throw { retry: true, after: Number(res.headers.get('retry-after')) || 0 };
             if (!res.ok) throw new Error(method + ': HTTP ' + res.status);

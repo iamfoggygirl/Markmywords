@@ -18,7 +18,16 @@ import { ed25519 } from '@noble/curves/ed25519';
 if (typeof globalThis.Buffer === 'undefined') globalThis.Buffer = Buffer;
 
 // ------------------------------------------------------------------ constants
-const RPC = 'https://api.devnet.solana.com';
+const RPC_MAIN = 'https://devnet.helius-rpc.com/?api-key=4d87e576-4491-4fcf-9e71-38386ef5071a', RPC_PUBLIC = 'https://api.devnet.solana.com';
+let RPC = RPC_MAIN, rpcDown = false;
+// Helius first; on an auth, server or network error every later request goes to the public devnet RPC.
+const rpcFetch = (url, init) => {
+  if (rpcDown) return fetch(RPC_PUBLIC, init);
+  return fetch(RPC_MAIN, init).then((r) => {
+    if (r.status === 401 || r.status === 403 || r.status >= 500) { rpcDown = true; RPC = RPC_PUBLIC; return fetch(RPC_PUBLIC, init); }
+    return r;
+  }, () => { rpcDown = true; RPC = RPC_PUBLIC; return fetch(RPC_PUBLIC, init); });
+};
 const CLUSTER = 'devnet';
 const MARK = new PublicKey('5JWBKkb4MbkF1TQSMrDWHM5qmUwCT1oZkoFCq2wBfrVt');
 const PM_AMM = new PublicKey('GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y');
@@ -69,7 +78,7 @@ const SWAP_DIR = { usdcToYes: 0, usdcToNo: 1, yesToUsdc: 2, noToUsdc: 3 };
 const VOTE = { no: 0, yes: 1, void: 2 }; // Borsh variant index of mark::Vote
 const VAA_HEADER = 46; // EncodedVaa: disc 8 | status 1 | write_authority 32 | version 1 | vec len 4
 
-const conn = new Connection(RPC, { commitment: 'confirmed', disableRetryOnRateLimit: true });
+const conn = new Connection(RPC_MAIN, { commitment: 'confirmed', disableRetryOnRateLimit: true, fetch: rpcFetch });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const txUrl = (sig) => `https://explorer.solana.com/tx/${sig}?cluster=${CLUSTER}`;
 const addrUrl = (a) => `https://explorer.solana.com/address/${a}?cluster=${CLUSTER}`;
@@ -856,7 +865,7 @@ async function signMessage(text) {
 }
 
 const MarkChain = {
-  version: '1.0.0', cluster: CLUSTER, rpc: RPC,
+  version: '1.0.0', cluster: CLUSTER, rpc: 'Solana devnet',
   programs: { mark: MARK.toBase58(), pmAmm: PM_AMM.toBase58(), collateral: MUSDC.toBase58() },
   constants: { MIN_OPEN_SECS, GRACE_SECS, FEEDS, FUND_SOL: FUND_LAMPORTS / LAMPORTS_PER_SOL, SOL_FAUCET },
   connect, disconnect, get address() { return W8 ? W8.pk.toBase58() : null; }, get walletName() { return W8 ? W8.name : null; },
