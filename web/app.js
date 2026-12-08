@@ -1,3 +1,4 @@
+try{console.log('%cmark','font:700 28px system-ui;color:#8fd3ff');console.log('Born at the Solana Perps and Prediction Markets Hackathon, December 2026. Say it. Mark it.')}catch(_){}
 {
 'use strict';
 /* ---------- helpers ---------- */
