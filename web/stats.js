@@ -422,7 +422,7 @@
       (u.trades ? '' : '<div class="note st-empty"><b>No trades from outside the team yet.</b> <span class="muted">Every number above starts at the first wallet that isn\'t ours.</span> <a class="lk" href="#markets" style="color:var(--ice)">Make the first trade →</a></div>') +
       '<div class="st-row">' +
       tile('Caller fees earned', usd(u.callerFees, 2), '80% of the call\'s half, from users') +
-      tile('Protocol treasury', usd(s.treasuryBalance, 2), 'On-chain balance, all activity') +
+      tile('Mark revenue earned', usd(u.protocolAccrued + t.protocolAccrued, 2), '0.2% of all volume. ' + usd(s.treasuryBalance, 2) + ' already in the treasury, the rest is paid in when callers claim their fees') +
       tile('Markets launched', num(s.launched), num(u.launched) + ' by users · ' + num(t.launched) + ' by the team') +
       tile('Settled · open', num(s.settled) + ' · ' + num(s.open), s.awaiting ? s.awaiting + ' awaiting a result' : 'none awaiting a result') +
       '</div>' +
