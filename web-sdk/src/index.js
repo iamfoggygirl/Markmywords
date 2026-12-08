@@ -66,6 +66,8 @@ const IX = {
   swap: [248, 198, 158, 145, 225, 117, 135, 200],
   deposit_liquidity: [245, 99, 59, 25, 151, 71, 233, 249],
   claim_winnings: [161, 215, 24, 59, 14, 236, 242, 221],
+  withdraw_liquidity: [149, 158, 33, 185, 47, 243, 253, 31],
+  claim_lp_residuals: [245, 137, 197, 230, 204, 93, 183, 28],
   // Wormhole core bridge + Pyth receiver (sha256("global:<name>")[..8], checked against devnet txs)
   init_encoded_vaa: [209, 193, 173, 25, 91, 202, 181, 218],
   write_encoded_vaa: [199, 208, 110, 177, 150, 76, 118, 42],
@@ -697,6 +699,37 @@ async function claim(callId, { onStep } = {}) {
   return { ...r, usdc: fromUnits(amount), side: c.outcome };
 }
 
+/**
+ * Give an LP (the caller who seeded the market) their liquidity back: burn every LP share for its
+ * YES and NO coins and collect accrued residuals. Once the market has settled, the winning coins
+ * are then redeemed for USDC in the same flow. Losing coins are worth nothing.
+ */
+async function lpPosition(callId, owner) {
+  const k = keys(BigInt(callId));
+  const lpPos = pda([Buffer.from('lp'), k.market.toBuffer(), new PublicKey(owner).toBuffer()], PM_AMM);
+  const info = await retry(() => conn.getAccountInfo(lpPos, 'confirmed'));
+  if (!info || info.data.length < 8 + 32 + 32 + 16) return { lpPos, shares: 0n };
+  const d = info.data;
+  const shares = d.readBigUInt64LE(72) + (d.readBigUInt64LE(80) << 64n);
+  return { lpPos, shares };
+}
+async function withdrawLiquidity(callId, { onStep } = {}) {
+  const me = need();
+  const c = await getCall(callId, true);
+  if (!c) throw friendly('not_found', 'Call not found on devnet.');
+  const k = keys(BigInt(callId));
+  const { lpPos, shares } = await lpPosition(callId, me);
+  if (shares <= 0n && !c.outcome) throw friendly('program', "There's no liquidity of yours left in this market.");
+  const lo = shares & ((1n << 64n) - 1n), hi = shares >> 64n;
+  const wd = ix(PM_AMM, [acc(me, true, true), acc(k.market, true), acc(MUSDC), acc(k.yes, true), acc(k.no, true), acc(lpPos, true), acc(ata(me, k.yes), true), acc(ata(me, k.no), true), acc(TOKEN)],
+    new W().raw(IX.withdraw_liquidity).u64(lo).u64(hi).done());
+  const res = ix(PM_AMM, [acc(me, false, true), acc(k.market, true), acc(k.yes, true), acc(k.no, true), acc(lpPos, true), acc(ata(me, k.yes), true), acc(ata(me, k.no), true), acc(TOKEN)],
+    Buffer.from(IX.claim_lp_residuals));
+  const r = await run([{ ixs: [ataIdem(me, me, MUSDC), ataIdem(me, me, k.yes), ataIdem(me, me, k.no), ...(c.outcome ? [] : [wd]), res], cu: 800_000 }], onStep);
+  if (!c.outcome) return { ...r, usdc: 0 };
+  try { const w = await claim(callId, { onStep }); return { ...w, liquidity: true }; } catch (e) { return { ...r, usdc: 0 }; }
+}
+
 async function claimFees(callId, { onStep } = {}) { const me = need(); return run([{ ixs: ixsClaimFees(me, BigInt(callId)), cu: 300_000 }], onStep); }
 
 async function faucet(owner) {
@@ -870,7 +903,7 @@ const MarkChain = {
   constants: { MIN_OPEN_SECS, GRACE_SECS, FEEDS, FUND_SOL: FUND_LAMPORTS / LAMPORTS_PER_SOL, SOL_FAUCET },
   connect, disconnect, get address() { return W8 ? W8.pk.toBase58() : null; }, get walletName() { return W8 ? W8.name : null; },
   faucet, balances, listCalls, getCall, positions, activity, holders, quote, chainNow,
-  launchJudgeCall, launchPriceCall, addLiquidity, buy, sell, vote, settlePrice, expire, claim, claimFees,
+  launchJudgeCall, launchPriceCall, addLiquidity, buy, sell, vote, settlePrice, expire, claim, claimFees, withdrawLiquidity, lpPosition,
   postPythUpdate, simulateSettle, parseAccumulator, hermesUpdate,
   resolveName, isAddress, signMessage, keys: (id) => { const k = keys(id); return Object.fromEntries(Object.entries(k).map(([a, b]) => [a, String(b)])); },
   txUrl, addrUrl, normalizeError, clip,
