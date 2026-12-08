@@ -708,10 +708,10 @@ async function lpPosition(callId, owner) {
   const k = keys(BigInt(callId));
   const lpPos = pda([Buffer.from('lp'), k.market.toBuffer(), new PublicKey(owner).toBuffer()], PM_AMM);
   const info = await retry(() => conn.getAccountInfo(lpPos, 'confirmed'));
-  if (!info || info.data.length < 8 + 32 + 32 + 16) return { lpPos, shares: 0n };
+  if (!info || info.data.length < 8 + 32 + 32 + 16 + 8) return { lpPos, shares: 0n, deposited: 0 };
   const d = info.data;
   const shares = d.readBigUInt64LE(72) + (d.readBigUInt64LE(80) << 64n);
-  return { lpPos, shares };
+  return { lpPos, shares, deposited: fromUnits(d.readBigUInt64LE(88)) };
 }
 async function withdrawLiquidity(callId, { onStep } = {}) {
   const me = need();
