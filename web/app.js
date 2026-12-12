@@ -238,9 +238,9 @@ function toM(c,old){const meta=MANM.get(String(c.id)),me=S.wallet&&S.wallet.pk,s
   let q=(c.name||'Untitled call').replace(/^Bet: /,'');if(judge&&!/[?.!…]$/.test(q))q+='?';
   let p=c.outcome?(c.outcome==='yes'?1:0):(c.price==null?(old?old.p:p0):c.price);p=Math.min(1,Math.max(0,p));
   const pts=old&&old.pts&&old.pts.length>2?old.pts.slice():[{t:start,p:p0}];if(!old||old.pts.length<=2)pts.push({t:Math.max(start+1,Date.now()),p});else pts[pts.length-1]={t:Date.now(),p};
-  return{id:'c'+c.id,chainId:c.id,chain:true,c,bet,test:!meta&&isTestCall(c),meta:meta||null,cat:meta?meta.category:bet?'Friends':judge?'Culture':'Crypto',kind:judge?'community':'price',q,p,p24:p0,liq:c.pot,end:c.endTs*1000,age:Math.max(0,(Date.now()-start)/H),
+  const o={id:'c'+c.id,chainId:c.id,chain:true,c,bet,test:!meta&&isTestCall(c),meta:meta||null,cat:meta?meta.category:bet?'Friends':judge?'Culture':'Crypto',kind:judge?'community':'price',q,p,p24:p0,liq:c.pot,end:c.endTs*1000,age:Math.max(0,(Date.now()-start)/H),
     who:meta?OFFICIAL:c.caller===me?'you':short(c.caller),src:meta?(judge?c.rule.count+' judge'+(c.rule.count>1?'s':'')+' using ':'')+meta.source:judge?(c.rule.count>1?c.rule.threshold+' of '+c.rule.count+' judges':'judge '+short(c.rule.judges[0])):'Pyth '+(c.rule.feedName||'price'),tk:cleanTk(meta&&meta.tk?meta.tk:tkFrom(q)),rule:'',ruleHtml:meta?metaRules(meta,c):ruleText(c),vol:c.volumeEst,pot:c.pot,
-    traders:old?old.traders:0,trades:old?old.trades:[],holders:old?old.holders:[],comments:old?old.comments:[],pts,actT:old?old.actT:0}}
+    traders:old?old.traders:0,trades:old?old.trades:[],holders:old?old.holders:[],comments:old?old.comments:[],pts,actT:old?old.actT:0};return typeof cgPatch==='function'?cgPatch(o,c):o}
 async function refreshChain(opts){if(!devOK())return;if(CH.busy)return CH.busy;
   CH.busy=(async()=>{const MC=await devConnect(),me=S.wallet.pk;
     const calls=await MC.listCalls(opts||{});const bal=await MC.balances();const pos=await MC.positions();
@@ -284,7 +284,7 @@ function devBar(){if(!S.wallet||S.wallet.demo)return'';
   :`<div class="wrap devwrap"><div class="devbar" role="status"><span class="dot off" aria-hidden="true"></span><span><b>Demo mode.</b> <span class="muted">Trades are simulated in this browser.</span></span><span class="devbtns"><button class="btn bi sm" data-act="devtoggle" aria-pressed="false">Switch to devnet</button></span></div></div>`}
 function chainBox(){const el=$('#chainBox'),m=mk(cur_id());if(!el||!m||!m.chain)return;const c=m.c,me=S.wallet&&S.wallet.pk,now=Date.now()/1000,closed=now>=c.endTs;
   const VL={none:'waiting',yes:'voted YES',no:'voted NO',void:"voted can't tell"};
-  let st=c.outcome?`<b style="color:${c.outcome==='yes'?'var(--yes)':'var(--no)'}">Settled: ${lab(m,c.outcome)} won.</b> Every winning coin redeems for $1.`:closed?(c.rule.kind==='judge'?'<b>Closed.</b> Waiting for the judge'+(c.rule.count>1?'s':'')+' to vote.':'<b>Closed.</b> Waiting for anyone to settle it from Pyth.'):`<b>Open.</b> Trading until ${esc(utc(c.endTs))}.`;
+  let st=c.outcome?`<b style="color:${c.outcome==='yes'?'var(--yes)':'var(--no)'}">Settled: ${lab(m,c.outcome)} won.</b> Every winning coin redeems for $1.`:closed?(c.rule.kind==='judge'?m.cg?'<b>Closed.</b> Settling from CoinGecko, usually within a few minutes.':'<b>Closed.</b> Waiting for the judge'+(c.rule.count>1?'s':'')+' to vote.':'<b>Closed.</b> Waiting for anyone to settle it from Pyth.'):`<b>Open.</b> Trading until ${esc(utc(c.endTs))}.`;
   const acts=[];
   if(!c.outcome&&closed&&c.rule.kind==='judge'){const i=c.rule.judges.indexOf(me);if(i>=0&&c.votes[i]==='none')acts.push(`<span class="muted" style="font-size:13.5px;width:100%">You're a judge on this call. Your vote is final.</span><button class="btn by sm" data-act="cvote" data-v="yes">Vote YES</button><button class="btn bn sm" data-act="cvote" data-v="no">Vote NO</button><button class="btn b2 sm" data-act="cvote" data-v="void">Can't tell</button>`)}
   if(!c.outcome&&closed&&c.rule.kind==='price')acts.push(`<button class="btn bi sm" data-act="csettle">Settle from Pyth</button>`);
@@ -430,15 +430,15 @@ function route(){
   const go=()=>{
     if(h!=='home'&&!(document.getElementById(h)&&$('#home').contains(document.getElementById(h))))$('#hv').pause();const home=h==='home'||!!(document.getElementById(h)&&$('#home').contains(document.getElementById(h)));
     $('#home').classList.toggle('on',home);$('#app').classList.toggle('on',!home);
-    $$('#pill a').forEach(a=>a.classList.toggle('on',h===a.dataset.r||(a.dataset.r==='markets'&&h.startsWith('market-'))));
-    if(!home){let html;if(h.startsWith('market-')){const id=h.slice(7),m=mk(id);html=m?(isHidden(m)?vRemoved(m):vMarket(id)):/^c\d+$/.test(id)?(HIDDEN.has(id.slice(1))?vRemoved(null):S.dev?(CH.loaded&&!CH.busy?vMissing():vLoadingChain()):vChainLocked()):HIDDEN.has(id)?vRemoved(null):vMissing()}else if(h.startsWith('caller-'))html=hasKey(CALLERS,h.slice(7))?vCaller(h.slice(7)):vMissing();else html=hasKey(views,h)?views[h]():vMissing();$('#app').innerHTML=devBar()+html;afterRender(h);scrollTo(0,0);const h1=$('#app h1');if(h1&&!$('#dlg').classList.contains('on')){h1.tabIndex=-1;h1.style.outline='none';h1.focus({preventScroll:true})}}
+    $$('#pill a').forEach(a=>a.classList.toggle('on',h===a.dataset.r||(a.dataset.r==='markets'&&h.startsWith('market-'))||(a.dataset.r==='coins'&&h.startsWith('coin-'))));
+    if(!home){let html;if(h.startsWith('market-')){const id=h.slice(7),m=mk(id);html=m?(isHidden(m)?vRemoved(m):vMarket(id)):/^c\d+$/.test(id)?(HIDDEN.has(id.slice(1))?vRemoved(null):S.dev?(CH.loaded&&!CH.busy?vMissing():vLoadingChain()):vChainLocked()):HIDDEN.has(id)?vRemoved(null):vMissing()}else if(h.startsWith('coin-'))html=vCoin(h.slice(5));else if(h.startsWith('caller-'))html=hasKey(CALLERS,h.slice(7))?vCaller(h.slice(7)):vMissing();else html=hasKey(views,h)?views[h]():vMissing();$('#app').innerHTML=devBar()+html;afterRender(h);scrollTo(0,0);const h1=$('#app h1');if(h1&&!$('#dlg').classList.contains('on')){h1.tabIndex=-1;h1.style.outline='none';h1.focus({preventScroll:true})}}
     else{if(S.dev)homeFill();if(h!=='home')document.getElementById(h).scrollIntoView();else scrollTo(0,0);heroVideo();if(!ridgeW)requestAnimationFrame(ridge)}
     $('#nav').classList.toggle('solid',!home||scrollY>20);document.title=titleFor(h);
   };
   if(document.startViewTransition&&!still){const vt=document.startViewTransition(go);[vt.ready,vt.finished,vt.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}))}else go();
 }
-const TITLES={admin:'Moderation',markets:'Markets',portfolio:'Portfolio',launch:'Make a call',bets:'Friend bets',tools:'Tools',how:'How it works',faq:'FAQ',terms:'Terms of use',risk:'Risk disclosure',privacy:'Privacy',brand:'Brand kit',live:'Live on devnet',stats:'Numbers'};
-const titleFor=h=>h==='home'||document.getElementById(h)&&$('#home').contains(document.getElementById(h))?'Mark':h.startsWith('market-')?(mk(h.slice(7))||{tk:'Not found'}).tk+' · Mark':h.startsWith('caller-')?(hasKey(CALLERS,h.slice(7))?h.slice(7):'Not found')+' · Mark':(hasKey(TITLES,h)?TITLES[h]:'Not found')+' · Mark';
+const TITLES={admin:'Moderation',markets:'Markets',portfolio:'Portfolio',launch:'Make a call',bets:'Friend bets',tools:'Tools',how:'How it works',faq:'FAQ',terms:'Terms of use',risk:'Risk disclosure',privacy:'Privacy',brand:'Brand kit',live:'Live on devnet',stats:'Numbers',coins:'Call any coin'};
+const titleFor=h=>h==='home'||document.getElementById(h)&&$('#home').contains(document.getElementById(h))?'Mark':h.startsWith('market-')?(mk(h.slice(7))||{tk:'Not found'}).tk+' · Mark':h.startsWith('coin-')?'Call any coin · Mark':h.startsWith('caller-')?(hasKey(CALLERS,h.slice(7))?h.slice(7):'Not found')+' · Mark':(hasKey(TITLES,h)?TITLES[h]:'Not found')+' · Mark';
 addEventListener('hashchange',route);
 const vMissing=()=>`<section class="wrap ph"><h1 class="h2">Nothing here.</h1><p class="lead" style="margin-top:16px">That page doesn't exist, or the market was removed.</p><a class="btn bi" href="#markets" style="margin-top:24px">Back to markets</a></section>`;
 
@@ -649,8 +649,8 @@ function betDraft(){const f=$('#bform');if(!f)return;const d=store.get('betDraft
   f.addEventListener('input',save);f.addEventListener('change',save)}
 function afterRender(h){
   if(h==='markets'){setTimeout(()=>{if($('#mgrid'))marketList()},still?0:260);const q=$('#mq');q.oninput=()=>{S.q=q.value;marketList()};$('#msort').onchange=e=>{S.sort=e.target.value;marketList()}}
-  if(h.startsWith('market-')&&mk(h.slice(7))){const m=mk(h.slice(7));ticket();tabView();drawChart();if(m.chain){chainBox();devLoadMarket(m)}}
-  if(h==='launch')launchForm();
+  if(h.startsWith('market-')&&mk(h.slice(7))){const m=mk(h.slice(7));ticket();tabView();drawChart();if(m.chain){chainBox();devLoadMarket(m);if(m.cg)cgMarket(m)}}
+  if(h==='launch')launchForm();if(h==='coins'||h.startsWith('coin-'))coinAfter(h);
   if(h==='stats'&&window.MarkStats)manLoad.then(()=>{if($('#statsBox'))MarkStats.render($('#statsBox'),{snapshotUrl:'stats-snapshot.json',isTest:isTestCall,meta:c=>{const x=MANM.get(String(c.marketId));if(x)return x;return HIDDEN.has(String(c.marketId))||HIDDEN.has(c.pubkey)?{title:'Removed call'}:null}})});
   if(h==='live'&&window.MarkDevnet)manLoad.then(()=>{if($('#devnetBox'))MarkDevnet.render($('#devnetBox'),{isHidden:c=>HIDDEN.has(String(c.marketId))||HIDDEN.has(c.pubkey),isTest:isTestCall,meta:c=>MANM.get(String(c.marketId))||null})});if(h==='admin')adminLoad();if(h==='bets'){S.bmode='judge';betsList();const d=new Date(Date.now()+14*24*H);$('#bdl').value=d.toISOString().slice(0,10);betDraft();tzHint();$('#bform').onsubmit=e=>{e.preventDefault();const a=parseFloat($('#bamt').value)||0,o=parseFloat($('#bopp').value)||0,c=$('#bclaim').value.trim(),f=$('#bfriend').value.trim(),j=S.bmode==='judge'?$('#bjudge').value.trim():[1,2,3].map(n=>$('#bw'+n).value.trim()).join(', '),ws=S.bmode==='wit'?[1,2,3].map(n=>$('#bw'+n).value.trim()):[],dl=$('#bdl').value;let err='';if(!(a>0))err='Enter how much you\'re betting.';else if(!(o>0))err='Enter how much your friend puts up.';else if(c.length<6)err='Write what you\'re betting on.';else if(BANNED.test(c))err="Bets on death, violence or tragedy aren't allowed.";else if(!f)err='Add your friend\'s wallet or .sol name.';else if(S.bmode==='judge'&&!j)err='Add your judge\'s wallet or .sol name.';else if(S.bmode==='judge'&&j===f)err='The judge has to be someone other than your friend.';else if(S.bmode==='wit'&&ws.some(w=>!w))err='Add all three witnesses.';else if(S.bmode==='wit'&&(new Set(ws)).size<3)err='Pick three different witnesses.';else if(S.bmode==='wit'&&ws.includes(f))err='Your friend can\'t be a witness.';else if(!dl||new Date(dl)<=new Date())err='Pick a deadline in the future.';else if(a>S.bal)err='Not enough USDC for your stake.';$('#berr').innerHTML=err?`<div class="note warn" style="margin-top:12px">${err}</div>`:'';if(err)return;if(S.dev){devBet({a,o,c,f,j,ws,dl,mode:S.bmode});return}needWallet(()=>tx({title:'Lock in your bet',sub:'“I bet you '+usd(a,0)+' that '+esc(c)+'.”',rows:[['Your stake',usd(a)],['Their stake',usd(o)],['Friend',esc(f)],[S.bmode==='wit'?'Witnesses (2 of 3)':'Judge',esc(j)],['Open to trade',$('#bpub').checked?'Yes':'No']],pending:'Locking your stake',steps:['Approve in your wallet','Locking your stake in escrow','Stake locked'],done:()=>{S.bets.unshift({amt:a,opp:o,claim:c,friend:f,judge:j,mode:S.bmode,dl,pub:$('#bpub').checked,stage:0});S.bal-=a;save();renderWallet();betsList();toast('<b>Your stake is locked.</b> Send the invite link to '+esc(f)+'.'+txLink(),'ok')}}))}}
   if(h==='tools'){['cp','cs','co'].forEach(i=>$('#'+i).oninput=calc);['eb','en','ec'].forEach(i=>$('#'+i).oninput=exitp);calc();exitp();prices();clearInterval(pxTimer);pxTimer=setInterval(prices,10000)}
@@ -913,6 +913,148 @@ addEventListener('online',()=>{$('#offline').classList.remove('on');toast('Back 
 /* ---------- boot ---------- */
 const st=store.get('theme',null);if(st)root.dataset.theme=st;setTheme(root.dataset.theme||'dark');
 {const u=new URLSearchParams(location.search);if(/^(yes|no)$/.test(u.get('side')||''))S.side=u.get('side');if(/^\d{1,6}(\.\d{1,2})?$/.test(u.get('amt')||'')){S.amt=u.get('amt');S.mode='buy'}}
+/* Call any coin (CoinGecko Long Tail).
+   Any Solana token becomes a Mark market: CoinGecko onchain data shows what it is and whether it's
+   safe, one tap makes the call, and Mark's CoinGecko resolver settles it with a public receipt.
+   Data comes through /api/cg and /api/cgcall, which keep the CoinGecko key on the server. */
+const CG_RESOLVER='5XU5MVL5EieDjkpTds971cW4WPFep1KMaVs7jUoccUgi';
+const CG={trend:null,trendErr:'',tok:{},res:null,specs:{},f:null};
+const cgGet=(url)=>fetch(url).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||'CoinGecko is busy. Try again.');return j}));
+const cgApi=(op,p={})=>cgGet('/api/cg?'+new URLSearchParams({op,...p}));
+const CG_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function cgStrike(x){const n=Number(x);if(!(n>0))return'0';const d=Math.min(12,Math.max(0,3-Math.floor(Math.log10(n))));return n.toFixed(d).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')}
+const cgSym=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'COIN';
+/* Must match api/_cg.js cgName exactly: the resolver checks the on-chain name against it. */
+function cgName({sym,strike,endTs,mint}){const d=new Date(endTs*1000),p=n=>String(n).padStart(2,'0');return`${cgSym(sym)} >= $${cgStrike(strike)} at ${d.getUTCDate()} ${CG_MON[d.getUTCMonth()]} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC [cg:${mint.slice(0,4)}..${mint.slice(-4)}]`}
+const CG_RE=/^([A-Z0-9]{1,8}) >= \$([0-9.]+) at (\d{1,2} [A-Z][a-z]{2} \d\d:\d\d) UTC \[cg:([1-9A-HJ-NP-Za-km-z]{4})\.\.([1-9A-HJ-NP-Za-km-z]{4})\]$/;
+function cgParse(name){const m=CG_RE.exec(String(name||''));return m?{sym:m[1],strike:parseFloat(m[2]),strikeS:m[2],when:m[3],pre:m[4],suf:m[5]}:null}
+function cgPx(n){if(n==null||!isFinite(n))return'–';if(n>=1)return'$'+n.toLocaleString('en-US',{maximumFractionDigits:n>=100?2:4});return'$'+cgStrike(n)}
+const cgBig=n=>n==null?'–':n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+Math.round(n);
+const cgAge=h=>h==null?'–':h<1?'under an hour':h<48?Math.floor(h)+' hours':h<24*60?Math.floor(h/24)+' days':Math.floor(h/24/30)+' months';
+const cgPct=n=>n==null?'':`<span class="m" style="color:${n>=0?'var(--yes)':'var(--no)'}">${n>=0?'+':''}${n.toFixed(1)}%</span>`;
+const cgImg=(t,s=36)=>t.img?`<img src="${esc(t.img)}" alt="" width="${s}" height="${s}" loading="lazy" style="border-radius:50%;flex:none;background:var(--p2)" onerror="this.style.visibility='hidden'">`:`<span style="width:${s}px;height:${s}px;border-radius:50%;flex:none;background:var(--p2);display:grid;place-items:center;font-size:${Math.round(s/2.6)}px;font-weight:700">${esc(cgSym(t.sym).slice(0,2))}</span>`;
+const CG_CREDIT=`<a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" class="lk">Data from CoinGecko</a>`;
+const cgVerdictC={ok:'var(--yes)',care:'#E8B04B',high:'var(--no)'};
+
+/* ---------- pages ---------- */
+views.coins=()=>`<section class="wrap ph"><span class="badge live">Powered by CoinGecko</span><h1 class="h2" style="margin-top:14px">Call any coin.</h1>
+<p class="lead" style="margin-top:14px;max-width:640px">Paste any Solana token, even one launched an hour ago. Mark tells you in plain words whether it looks safe, then turns it into a market in one tap.</p>
+<form id="cgf" style="display:flex;gap:8px;margin-top:24px;max-width:640px" role="search"><input class="inp" id="cgq" style="margin:0" placeholder="Ticker, name or token address" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search for a Solana token" value="${esc(CG.lastQ||'')}"><button class="btn bi" style="flex:none">Search</button></form>
+<div id="cgres" aria-live="polite" style="margin-top:14px;max-width:640px"></div>
+<h2 class="h3" style="margin-top:44px">Trending on Solana today</h2><p class="dim" style="font-size:14px;margin:8px 0 18px">The coins traders are piling into right now. Tap one to check it and make a call.</p>
+<div class="g3" id="cgtrend">${cgTrendHtml()}</div>
+<p class="dim" style="font-size:12.5px;margin-top:22px">${CG_CREDIT}. Prices and safety checks are information, not advice. Mark runs on Solana devnet with test USDC.</p></section>`;
+
+function cgTile(t){return`<a class="mc" href="#coin-${esc(t.addr)}" style="gap:10px"><div style="display:flex;gap:10px;align-items:center">${cgImg(t)}<div style="min-width:0"><div style="font-weight:700;font-size:16px">${esc(cgSym(t.sym))}</div><div class="dim" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name||'')}</div></div></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="m" style="font-size:20px">${cgPx(t.price)}</span>${cgPct(t.chg24)}</div><div class="dim" style="font-size:12.5px">${t.liq!=null?cgBig(t.liq)+' liquidity':''}${t.vol24!=null?' · '+cgBig(t.vol24)+' traded today':''}</div><span class="lk" style="font-size:13.5px;color:var(--ice)">Check it and make a call →</span></a>`}
+function cgTrendHtml(){if(CG.trendErr)return`<div class="note warn">${esc(CG.trendErr)}</div>`;if(!CG.trend)return Array(6).fill('<div class="skel" style="height:150px"></div>').join('');return CG.trend.map(cgTile).join('')||'<p class="dim">Nothing trending right now.</p>'}
+function cgLoadTrend(force){if(CG.trend&&!force&&Date.now()-CG.trendAt<120e3){cgPaintTrend();return}
+  cgApi('trending').then(j=>{CG.trend=j.coins||[];CG.trendAt=Date.now();CG.trendErr='';cgPaintTrend()},e=>{CG.trendErr=e.message;cgPaintTrend()})}
+function cgPaintTrend(){const a=document.getElementById('cgtrend');if(a)a.innerHTML=cgTrendHtml();const h=document.getElementById('homeCoins');if(h&&CG.trend)h.innerHTML=CG.trend.slice(0,6).map(cgTile).join('')}
+
+function cgSearch(q){q=q.trim().replace(/^\$/,'');CG.lastQ=q;const box=$('#cgres');if(!box)return;if(q.length<2){box.innerHTML='<p class="dim">Type at least 2 letters, or paste a token address.</p>';return}
+  box.innerHTML='<p class="dim"><span class="spin"></span> Searching CoinGecko…</p>';
+  cgApi('search',{q}).then(j=>{const c=j.coins||[];if(c.length===1&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q)){location.hash='coin-'+c[0].addr;return}
+    box.innerHTML=c.length?`<div style="display:grid;gap:8px">${c.map(t=>`<a class="mc" href="#coin-${esc(t.addr)}" style="flex-direction:row;align-items:center;gap:12px;padding:12px 14px">${cgImg(t,32)}<div style="flex:1;min-width:0"><b>${esc(cgSym(t.sym))}</b> <span class="dim" style="font-size:13.5px">${esc(t.name||'')}</span><div class="dim m" style="font-size:12px">${esc(t.addr.slice(0,6))}…${esc(t.addr.slice(-6))}</div></div><div style="text-align:right"><div class="m">${cgPx(t.price)}</div><div class="dim" style="font-size:12px">${cgBig(t.liq)} liquidity</div></div></a>`).join('')}</div>`:`<p class="dim">No Solana coin matches “${esc(q)}”. Try the ticker without $, or paste the token address.</p>`},
+    e=>{box.innerHTML=`<div class="note warn">${esc(e.message)}</div>`})}
+
+const vCoin=addr=>`<section class="wrap ph" id="coinPage" data-addr="${esc(addr)}"><a class="lk dim" href="#coins" style="font-size:14px">← Call any coin</a><div id="coinBox" style="margin-top:18px"><div class="skel" style="height:120px"></div><div class="skel" style="height:260px;margin-top:16px"></div></div></section>`;
+
+function cgChart(pts){if(!pts||pts.length<3)return'';const W=600,Hh=120,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)||1,sx=x=>(x-x0)/((x1-x0)||1)*W,sy=y=>Hh-6-(y-y0)/((y1-y0)||y1)*(Hh-12);
+  const d=pts.map((p,i)=>(i?'L':'M')+sx(p[0]).toFixed(1)+' '+sy(p[1]).toFixed(1)).join(''),up=ys[ys.length-1]>=ys[0];
+  return`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" style="width:100%;height:120px;display:block;margin-top:14px" role="img" aria-label="Price over the last ${Math.round((x1-x0)/3600)} hours"><path d="${d}" fill="none" stroke="${up?'var(--yes)':'var(--no)'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="dim" style="font-size:12px;display:flex;justify-content:space-between"><span>${Math.round((x1-x0)/3600)} hours ago</span><span>now</span></div>`}
+
+function cgSafety(s){const ic={ok:'✓',care:'!',high:'✕'};return`<div class="mc" style="gap:12px;cursor:default"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:13px;font-weight:600" class="dim">Safety check</span><span style="background:${cgVerdictC[s.verdict]};color:#0B1015;font-weight:800;border-radius:999px;padding:4px 12px;font-size:14px">${esc(s.label)}</span></div>
+<ul style="list-style:none;margin:0;padding:0;display:grid;gap:8px">${s.findings.map(f=>`<li style="display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.4"><span aria-hidden="true" style="flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0B1015;background:${cgVerdictC[f.level]}">${ic[f.level]}</span><span>${esc(f.text)}</span></li>`).join('')}</ul>
+<p class="dim" style="font-size:12px;margin:0">Checked just now from CoinGecko onchain data: who can mint or freeze, where the supply sits, how deep the pools are. Information, not advice.</p></div>`}
+
+/* deadlines: next weekday at 16:00 UTC, at least ~2 days out */
+function cgNext(dow,minDays){const d=new Date();d.setUTCHours(16,0,0,0);d.setUTCDate(d.getUTCDate()+minDays);while(d.getUTCDay()!==dow)d.setUTCDate(d.getUTCDate()+1);return Math.floor(d/1000)}
+const cgDay=ts=>{const d=new Date(ts*1000);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]+' '+d.getUTCDate()+' '+CG_MON[d.getUTCMonth()]};
+function cgTemplates(t){const p=t.price||0,s=cgSym(t.sym),fri=cgNext(5,2),sun=cgNext(0,2),wk=(()=>{const d=new Date();d.setUTCHours(16,0,0,0);d.setUTCDate(d.getUTCDate()+7);return Math.floor(d/1000)})();
+  return[{k:'double',q:`Does $${s} double by ${cgDay(fri)}?`,sub:`YES if it's at ${cgPx(2*p)} or more at the deadline.`,strike:2*p,end:fri,seed:20},
+    {k:'above',q:`Is $${s} above ${cgPx(p)} on ${cgDay(sun)}?`,sub:'Pick any price. Today\'s price is filled in.',strike:p,end:sun,seed:50},
+    {k:'survive',q:`Does $${s} survive the week?`,sub:`YES if it's still worth at least half today's price (${cgPx(p/2)}) on ${cgDay(wk)}.`,strike:p/2,end:wk,seed:75}]}
+
+function cgRender(t){const box=$('#coinBox');if(!box)return;const tp=cgTemplates(t),f=CG.f&&CG.f.addr===t.addr?CG.f:null;
+  box.innerHTML=`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${cgImg(t,52)}<div style="flex:1;min-width:200px"><h1 class="h2" style="font-size:clamp(28px,4vw,44px)">${esc(cgSym(t.sym))} <span class="dim" style="font-weight:500;font-size:.5em">${esc(t.name||'')}</span></h1><button class="lk dim m" data-act="cgcopy" data-v="${esc(t.addr)}" style="font-size:12.5px;background:none;border:0;padding:0;cursor:pointer" title="Copy token address">${esc(t.addr.slice(0,6))}…${esc(t.addr.slice(-6))} · copy</button></div><div style="text-align:right"><div class="m" style="font-size:30px">${cgPx(t.price)}</div><div style="font-size:14px">${cgPct(t.chg24)} <span class="dim">24h</span></div></div></div>
+${cgChart(t.chart)}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px">${[['Liquidity',cgBig(t.liq)],['Traded today',cgBig(t.vol24)],['First pool',cgAge(t.ageH)+(t.ageH!=null?' old':'')],['Holders',t.holders?t.holders.toLocaleString('en-US'):'–'],['Market value',cgBig(t.mcap||t.fdv)]].map(([k,v])=>`<div class="mc" style="padding:12px 14px;gap:2px;cursor:default"><span class="dim" style="font-size:12.5px">${k}</span><span class="m" style="font-size:17px">${v}</span></div>`).join('')}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px;align-items:start">${cgSafety(t.safety)}
+<div class="mc" style="gap:10px;cursor:default"><span style="font-size:13px;font-weight:600" class="dim">Make a call</span>${tp.map(x=>`<button class="side${f&&f.k===x.k?' y on':''}" data-act="cgtpl" data-k="${x.k}" aria-pressed="${!!(f&&f.k===x.k)}" style="flex-direction:column;align-items:flex-start;gap:3px;text-align:left;color:var(--ink)"><span style="font-size:15.5px">${esc(x.q)}</span><span class="dim" style="font-weight:400;font-size:13px">${esc(x.sub)}</span></button>`).join('')}<div id="cgform"></div></div></div>
+<p class="dim" style="font-size:12.5px;margin-top:18px">${CG_CREDIT}. <a class="lk" href="https://www.geckoterminal.com/solana/tokens/${esc(t.addr)}" target="_blank" rel="noopener">See it on GeckoTerminal ↗</a></p>`;
+  if(f)cgForm(t)}
+
+function cgForm(t){const el=$('#cgform'),f=CG.f;if(!el||!f)return;const d=new Date(f.end*1000),ds=d.toISOString().slice(0,10),tm=d.toISOString().slice(11,16);
+  el.innerHTML=`<div style="border-top:1px solid var(--ln);padding-top:12px;display:grid;gap:10px">
+<label class="f">YES if ${esc(cgSym(t.sym))} is at or above this price ($)<input class="inp m" id="cgstrike" inputmode="decimal" value="${esc(cgStrike(f.strike))}"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">Deadline (UTC)<input class="inp" type="date" id="cgdate" value="${ds}"></label><label class="f">Time (UTC)<input class="inp" type="time" id="cgtime" value="${tm}"></label></div>
+<p class="dim" id="cgtz" style="font-size:12.5px;margin:0"></p>
+<label class="f">Starting odds of YES: <b id="cgseedv">${f.seed}%</b><input type="range" id="cgseed" min="5" max="95" step="1" value="${f.seed}" style="width:100%;margin-top:8px"></label>
+<label class="f">Liquidity you add (test USDC)<input class="inp m" id="cgliq" inputmode="decimal" value="${esc(String(f.liq))}"></label>
+<div class="dim" style="font-size:13px;font-weight:500">Your side</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[['yes','Buy YES'],['no','Buy NO'],['','No position']].map(([v,n])=>`<button type="button" class="side${f.side===v?(v==='no'?' n on':' y on'):''}" data-act="cgside" data-v="${v}" aria-pressed="${f.side===v}" style="justify-content:center">${n}</button>`).join('')}</div>
+${f.side?`<label class="f">Amount (USDC)<input class="inp m" id="cgpos" inputmode="decimal" value="${esc(String(f.pos))}"></label>`:''}
+<p class="dim" style="font-size:12.5px;margin:0">Settled by CoinGecko: the close of the last full minute before the deadline. Mark's resolver reads it, votes on-chain and posts the receipt on the market page.</p>
+<div id="cgerr" role="alert"></div><button class="btn bi" data-act="cglaunch">${devOK()?'Launch this call':'Start with one tap, then launch'}</button></div>`;
+  cgTz()}
+function cgTz(){const el=$('#cgtz');if(!el)return;const ts=cgEndIn();el.textContent=ts?'Closes '+utc(ts)+'.':''}
+function cgEndIn(){const d=$('#cgdate'),t=$('#cgtime');if(!d||!d.value)return 0;return Math.floor(Date.parse(d.value+'T'+(t&&t.value||'16:00')+':00Z')/1000)||0}
+function cgSync(){const f=CG.f;if(!f)return;const g=id=>document.getElementById(id);if(g('cgstrike'))f.strike=parseFloat(g('cgstrike').value)||0;const e=cgEndIn();if(e)f.end=e;if(g('cgseed')){f.seed=+g('cgseed').value;g('cgseedv').textContent=f.seed+'%'}if(g('cgliq'))f.liq=g('cgliq').value;if(g('cgpos'))f.pos=g('cgpos').value}
+document.addEventListener('input',e=>{if(e.target&&/^cg(strike|date|time|seed|liq|pos)$/.test(e.target.id)){cgSync();if(/date|time/.test(e.target.id))cgTz()}});
+
+async function cgLaunch(){cgSync();const f=CG.f,t=CG.tok[f&&f.addr];const err=m=>{const e=$('#cgerr');if(e)e.innerHTML=`<div class="note warn">${m}</div>`};if(!f||!t)return;
+  if(!devOK()){startGuest();toast('Starting your guest wallet. Tap Launch again in a moment.','ok');return}
+  if(!S.dev){err('Switch to devnet mode first (the bar at the top of the page).');return}
+  const liq=parseFloat(f.liq)||0,pos=f.side?(parseFloat(f.pos)||0):0,strike=parseFloat(cgStrike(f.strike)),endTs=f.end;
+  if(!(strike>0))return err('Enter a price above zero.');if(!(liq>=5))return err('Add at least $5 of liquidity so people can trade.');if(f.side&&!(pos>0))return err('Enter how much to buy, or choose No position.');
+  if(endTs<Date.now()/1000+3600)return err('Pick a deadline at least an hour from now.');if(endTs>Date.now()/1000+90*86400)return err('Pick a deadline within 90 days.');
+  if(liq+pos>S.bal)return err(`You need ${usd(liq+pos)} test USDC: ${usd(liq)} of liquidity${pos?' plus your '+usd(pos)+' position':''}. Tap your wallet at the top and choose Get test USDC.`);
+  const name=cgName({sym:t.sym,strike,endTs,mint:t.addr});if(new TextEncoder().encode(name).length>64)return err('That price has too many digits. Round it a little.');
+  const sym=cgSym(t.sym),q=`Is ${sym} at or above ${cgPx(strike)} at ${utcOnly(endTs)}?`;
+  tx({title:'Launch your coin call',sub:esc(q),rows:[['Coin',esc(sym)+' · '+esc(t.addr.slice(0,4))+'…'+esc(t.addr.slice(-4))],['YES if the price is at least',cgPx(strike)+' (now '+cgPx(t.price)+')'],['Deadline',utc(endTs)],['Settled by','CoinGecko price, with a public receipt'],['Starting odds',f.seed+'%'],['Liquidity you add',usd(liq)+' test USDC'],['Your position',pos?usd(pos)+' on '+(f.side==='yes'?'YES':'NO'):'None'],['Network fee','≈ 0.065 SOL (pool rent)']],pending:'Launching',
+    steps:pos?['Checking it with Solana devnet','Approve: launch the market','Approve: buy your side','Linking it to CoinGecko','Live on the board']:['Checking it with Solana devnet','Approve in your wallet','Creating the pm-AMM pool and coins','Linking it to CoinGecko','Live on the board'],
+    map:pos?{simulate:0,sign:1,send:1,confirm:1,b_simulate:2,b_sign:2,b_send:2,b_confirm:2,reg:3,done:5}:{simulate:0,sign:1,send:2,confirm:2,reg:3,done:5},
+    exec:async step=>{const MC=await devConnect();const r=await MC.launchJudgeCall({name,endTs,judges:[CG_RESOLVER],liquidity:liq,seedBps:f.seed*100,onStep:step});
+      if(pos){try{const r2=await MC.buy(r.id,f.side,pos,{onStep:s=>step('b_'+s)});devRecord(d=>{d.cost[r.id+'|'+f.side]={usd:pos,coins:(r2.quote&&r2.quote.out)||pos}})}catch(e){toast('Your market is live, but buying your side failed: '+esc(e.message||String(e))+' You can buy it on the market page.','bad')}}
+      step('reg');let ok=false;for(let i=0;i<5&&!ok;i++){try{const x=await fetch('/api/cgcall',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'register',id:r.id,mint:t.addr,sym:t.sym,strike,endTs,tpl:f.k})});ok=x.ok}catch(_){}if(!ok)await new Promise(z=>setTimeout(z,2500))}
+      if(!ok)toast('Your market is live. Linking it to CoinGecko is taking longer; it will link when the market page opens.','bad');CG.pendingReg=ok?null:{id:r.id,mint:t.addr,sym:t.sym,strike,endTs,tpl:f.k};return r},
+    done:r=>{devRecord(d=>d.hist.unshift({t:Date.now(),act:'Launched',what:sym,amt:liq,url:r.url}));CG.f=null;const go=()=>{location.hash='market-c'+r.id;setTimeout(()=>{toastTx('<b>Your coin call is live on devnet.</b> CoinGecko settles it at the deadline. Share the link.',r);burst(innerWidth/2,200,'flash')},300)};refreshChain({fresh:true}).then(go,go)}})}
+
+/* ---------- coin calls on the board and the market page ---------- */
+function cgPatch(o,c){const g=cgParse(c&&c.name);if(!g||c.rule.kind!=='judge'||c.rule.judges.length!==1||c.rule.judges[0]!==CG_RESOLVER)return o;
+  o.cg=g;o.q=`Is ${g.sym} at or above ${cgPx(g.strike)} at ${g.when} UTC?`;o.cat='Coins';o.src='CoinGecko price';o.tk=g.sym;
+  if(!o.meta)o.ruleHtml=`YES if CoinGecko's price for ${esc(g.sym)}, the close of the last full minute before ${esc(utc(c.endTs))}, is at or above ${esc(cgPx(g.strike))}. Mark's CoinGecko resolver (${short(CG_RESOLVER)}) reads it after the deadline, votes on-chain and publishes the receipt on this page. If it can't settle within 7 days, anyone can expire it to the default (${c.defaultYes?'YES':'NO'}).`;
+  return o}
+async function cgSpec(id){if(CG.specs[id]&&CG.specs[id].receipt&&CG.specs[id].receipt.tx)return CG.specs[id];try{const j=await cgGet('/api/cgcall?ids='+id);CG.specs[id]=(j.specs||{})[id]||null}catch(_){}return CG.specs[id]}
+async function cgMarket(m){if(!m||!m.cg)return;let el=$('#cgBox');const cb=$('#chainBox');if(!el&&cb){el=document.createElement('div');el.id='cgBox';el.style.marginTop='12px';cb.after(el)}if(!el)return;
+  const id=String(m.chainId),c=m.c,now=Date.now()/1000;
+  if(CG.pendingReg&&String(CG.pendingReg.id)===id){fetch('/api/cgcall',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'register',...CG.pendingReg})}).then(r=>{if(r.ok)CG.pendingReg=null}).catch(()=>{})}
+  el.innerHTML=`<div class="mc" style="cursor:default;gap:8px"><span class="dim" style="font-size:13px;font-weight:600">Settled by CoinGecko</span><span class="dim"><span class="spin"></span> Loading the coin…</span></div>`;
+  let x=await cgSpec(id);
+  if(!c.outcome&&now>=c.endTs+90&&!(x&&x.receipt&&x.receipt.tx)){try{const r=await fetch('/api/cgcall',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'settle',id})}).then(r=>r.json());if(r.status==='settled'){CG.specs[id]=null;x=await cgSpec(id);refreshChain({fresh:true}).then(()=>{if(cur_id()===m.id){chainBox()}})}}catch(_){}}
+  const sp=x&&x.spec,rc=x&&x.receipt;if(!$('#cgBox'))return;
+  let tok=sp&&CG.tok[sp.mint];if(sp&&!tok){try{tok=CG.tok[sp.mint]=await cgApi('token',{addr:sp.mint})}catch(_){}}
+  const rows=[];
+  if(sp)rows.push(`<a class="mc" href="#coin-${esc(sp.mint)}" style="flex-direction:row;align-items:center;gap:12px;padding:12px 14px">${tok?cgImg(tok,32):''}<div style="flex:1"><b>${esc(sp.sym)}</b> <span class="dim m" style="font-size:12px">${esc(sp.mint.slice(0,6))}…${esc(sp.mint.slice(-6))}</span>${tok?`<div class="dim" style="font-size:12.5px">Now ${cgPx(tok.price)} · strike ${cgPx(sp.strike)} · <span style="color:${cgVerdictC[tok.safety.verdict]}">${esc(tok.safety.label)}</span></div>`:''}</div><span class="lk" style="font-size:13px;color:var(--ice)">Coin page →</span></a>`);
+  if(rc&&rc.tx&&rc.price!=null)rows.push(`<div style="font-size:14px;line-height:1.5"><b style="color:${rc.outcome==='yes'?'var(--yes)':'var(--no)'}">${rc.outcome==='yes'?'YES':'NO'}.</b> CoinGecko's ${esc(sp?sp.sym:'')} price at the deadline was <b class="m">${cgPx(rc.price)}</b>, ${rc.outcome==='yes'?'at or above':'below'} the ${cgPx(rc.strike)} strike.</div>
+<div class="dim" style="font-size:12.5px;line-height:1.6">Receipt: close of the 1-minute candle starting ${esc(utcOnly(rc.candleTs))}, deadline ${esc(utcOnly(rc.deadline))}. Source: ${esc(rc.source)}. Resolver ${short(rc.resolver)}. ${rc.url?`<a class="lk" href="${esc(rc.url)}" target="_blank" rel="noopener">Vote transaction ↗</a>`:''}</div>`);
+  else if(rc&&rc.status==='waiting')rows.push(`<div class="dim" style="font-size:13.5px">${esc(rc.note)}</div>`);
+  else if(!c.outcome&&now>=c.endTs)rows.push(`<div class="dim" style="font-size:13.5px">Closed. The resolver reads CoinGecko's price for the deadline minute and settles on-chain, usually within a few minutes.</div>`);
+  else rows.push(`<div class="dim" style="font-size:13.5px">At ${esc(utc(c.endTs))}, Mark's resolver reads CoinGecko's price and settles this market on-chain. The receipt (price, candle time, source) appears right here.</div>`);
+  el.innerHTML=`<div class="mc" style="cursor:default;gap:10px"><span class="dim" style="font-size:13px;font-weight:600">Settled by CoinGecko</span>${rows.join('')}<span class="dim" style="font-size:12px">${CG_CREDIT}</span></div>`}
+
+/* ---------- wiring ---------- */
+function coinAfter(h){
+  if(h==='coins'){cgLoadTrend();const f=$('#cgf');f.onsubmit=e=>{e.preventDefault();cgSearch($('#cgq').value)};let tmr;$('#cgq').oninput=e=>{clearTimeout(tmr);const v=e.target.value;if(v.trim().length>=2)tmr=setTimeout(()=>cgSearch(v),450)};if(CG.lastQ)cgSearch(CG.lastQ);return}
+  if(h.startsWith('coin-')){const a=h.slice(5);if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)){$('#coinBox').innerHTML='<div class="note warn">That isn\'t a Solana token address.</div>';return}
+    const paint=t=>{CG.tok[a]=t;if(document.getElementById('coinPage')&&$('#coinPage').dataset.addr===a){cgRender(t);document.title=cgSym(t.sym)+' · Call any coin · Mark'}};
+    if(CG.tok[a])paint(CG.tok[a]);cgApi('token',{addr:a}).then(paint,e=>{if(!CG.tok[a]&&$('#coinBox'))$('#coinBox').innerHTML=`<div class="note warn">${esc(e.message)}</div><p style="margin-top:14px"><a class="btn b2" href="#coins">Search another coin</a></p>`})}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='cgtpl'){const t=CG.tok[$('#coinPage')&&$('#coinPage').dataset.addr];if(!t)return;const x=cgTemplates(t).find(y=>y.k===b.dataset.k);const keep=CG.f&&CG.f.addr===t.addr?CG.f:{liq:'25',side:'yes',pos:'10'};CG.f={addr:t.addr,k:x.k,strike:x.strike,end:x.end,seed:x.seed,liq:keep.liq,side:keep.side,pos:keep.pos};haptic(8);cgRender(t);const fm=$('#cgform');if(fm)fm.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(a==='cgside'){cgSync();CG.f.side=b.dataset.v;const t=CG.tok[CG.f.addr];if(t)cgForm(t)}
+  else if(a==='cglaunch'){haptic(10);cgLaunch()}
+  else if(a==='cgcopy'){try{navigator.clipboard.writeText(b.dataset.v);toast('Token address copied.','ok')}catch(_){}}});
+/* Home: trending coins under the board. */
+if(document.getElementById('homeCoins'))setTimeout(()=>cgLoadTrend(),900);
 homeFill();renderWallet();route();redrawAll();loadHidden();heroDraw();if(!still)setInterval(heroTick,70);else{HS.t=60;heroDraw()}
 setTimeout(()=>$('#logo').classList.remove('anim'),1600);
 }
