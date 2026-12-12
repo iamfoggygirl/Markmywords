@@ -78,6 +78,36 @@ Everything in this repo except the vendored pm-AMM:
 - **Film:** The Call (2:02), and a technical walkthrough video.
 - **Docs:** mechanism notes, settlement and bounty map, why the pm-AMM, traction.
 
+## Call any coin (CoinGecko Long Tail)
+
+Any Solana token, even one launched an hour ago, becomes a market in one tap. Open [markmywords.xyz/#coins](https://markmywords.xyz/#coins).
+
+1. **Find the coin.** Search by ticker or name, paste a mint address, or tap one of today's trending Solana coins.
+2. **See if it's safe, in plain words.** Before anyone trades, Mark checks whether the creator can still mint or freeze, how much the top 10 wallets hold, how deep the pools are, how old they are and the GeckoTerminal trust score. The result is one line: *Looks normal*, *Be careful* or *High risk*, with the reasons underneath.
+3. **Make the call in one tap.** Templates fill in the strike and deadline from live data: *Does $X double by Friday?*, *Is $X above today's price on Sunday?*, *Does $X survive the week?* Back your own side in the same flow.
+4. **Settled with a receipt.** At the deadline Mark's CoinGecko resolver reads the close of the last full minute before the deadline from CoinGecko's onchain OHLCV, votes YES or NO on-chain, and publishes the receipt on the market page: price, candle time, strike, source and the vote transaction. Pyth stays the trustless path for majors; CoinGecko covers the long tail Pyth doesn't list.
+
+### How the CoinGecko API is used
+
+All calls go through `web/api/cg.js` and `web/api/cgcall.js`, so the key never reaches the browser.
+
+| Endpoint | Used for |
+|---|---|
+| `/onchain/search/pools` | Search by ticker, name or address (one result per coin) |
+| `/onchain/networks/solana/trending_pools` | Trending coins on the home page and `#coins` |
+| `/onchain/networks/solana/tokens/{address}` (`include=top_pools`) | Price, liquidity, volume, market value, pool age |
+| `/onchain/networks/solana/tokens/{address}/info` | Mint and freeze authority, holder count and top-10 share, honeypot flag, developer holdings, GeckoTerminal score |
+| `/onchain/networks/solana/tokens/{address}/ohlcv/hour` | The 72-hour price chart |
+| `/onchain/networks/solana/tokens/{address}/ohlcv/minute` | Settlement: the 1-minute candle before the deadline |
+
+### How Solana is used
+
+A coin call is a normal Mark market: an Anchor program creates a PREDICT pm-AMM market by CPI, with YES and NO SPL tokens and live odds from the first trade. Its rule is a judged rule whose only judge is the resolver wallet, so settlement is one on-chain vote that anyone can audit. The market's on-chain name pins the question, e.g. `BONK >= $0.00000095 at 12 Dec 16:56 UTC [cg:DezX..B263]`; the resolver refuses to register or settle a market whose name doesn't match. If the resolver ever fails, anyone can expire the market to its default after 7 days.
+
+### Built during Long Tail
+
+Mark's core (the program, pm-AMM markets, friend bets, Pyth settlement) was built for the Solana Perps and Prediction Markets hackathon. Everything in this section was built during Long Tail, from 12 December 2026: `web/api/_cg.js`, `web/api/cg.js`, `web/api/cgcall.js` and the coin pages in `web/app.js`.
+
 ## Build and test
 
 ```bash
@@ -105,12 +135,12 @@ cargo test -p mark --lib                    # 17 unit tests
 
 ## Hosting
 
-`web/` is a static site with two serverless functions in `web/api/` (moderation and the devnet gas drip). It deploys on Vercel straight from this repo: every push to `main` goes live.
+`web/` is a static site with serverless functions in `web/api/` (moderation, the devnet gas drip, Pyth and RPC proxies, and CoinGecko data and settlement). It deploys on Vercel straight from this repo: every push to `main` goes live.
 
 | Setting | Value |
 |---|---|
 | Root directory | `web` |
-| Environment | `ADMIN_PUBKEYS`, `DRIP_SECRET_KEY`, `PYTH_API_KEY` (live prices, via `/api/hermes`), `HELIUS_API_KEY` (RPC, via `/api/rpc`; falls back to the public devnet RPC without it), plus Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Every key stays on the server. |
+| Environment | `ADMIN_PUBKEYS`, `DRIP_SECRET_KEY`, `PYTH_API_KEY` (live prices, via `/api/hermes`), `HELIUS_API_KEY` (RPC, via `/api/rpc`; falls back to the public devnet RPC without it), `COINGECKO_API_KEY` (coin pages, via `/api/cg`), `MARK_RESOLVER_KEY` (devnet wallet that settles coin calls), plus Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Every key stays on the server. |
 
 ## Licence
 
