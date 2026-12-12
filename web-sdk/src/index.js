@@ -664,6 +664,16 @@ async function buy(callId, side, usdc, { slippage = 0.03, onStep } = {}) {
   const r = await run([{ ixs: ixsSwap(me, BigInt(callId), side === 'yes' ? 'usdcToYes' : 'usdcToNo', units(usdc), minOut > 0n ? minOut : 1n), cu: SWAP_CU }], onStep);
   return { ...r, quote: q };
 }
+/** Unsigned buy transaction for any wallet (Solana Actions / Blinks): base64, the wallet signs and sends. */
+async function buyTx(callId, side, usdc, owner, { slippage = 0.03 } = {}) {
+  const me = new PublicKey(owner);
+  const q = await quote(callId, side, usdc, 'buy', me);
+  if (!q.ok) throw friendly(q.code || 'program', q.error);
+  const minOut = units(q.out * (1 - slippage));
+  const bh = await retry(() => conn.getLatestBlockhash('confirmed'));
+  const t = await buildTx(me, ixsSwap(me, BigInt(callId), side === 'yes' ? 'usdcToYes' : 'usdcToNo', units(usdc), minOut > 0n ? minOut : 1n), SWAP_CU, bh);
+  return { transaction: Buffer.from(t.serialize()).toString('base64'), quote: q };
+}
 async function sell(callId, side, coins, { slippage = 0.03, onStep } = {}) {
   const me = need();
   const q = await quote(callId, side, coins, 'sell');
@@ -903,7 +913,7 @@ const MarkChain = {
   constants: { MIN_OPEN_SECS, GRACE_SECS, FEEDS, FUND_SOL: FUND_LAMPORTS / LAMPORTS_PER_SOL, SOL_FAUCET },
   connect, disconnect, get address() { return W8 ? W8.pk.toBase58() : null; }, get walletName() { return W8 ? W8.name : null; },
   faucet, balances, listCalls, getCall, positions, activity, holders, quote, chainNow,
-  launchJudgeCall, launchPriceCall, addLiquidity, buy, sell, vote, settlePrice, expire, claim, claimFees, withdrawLiquidity, lpPosition,
+  launchJudgeCall, launchPriceCall, addLiquidity, buy, buyTx, sell, vote, settlePrice, expire, claim, claimFees, withdrawLiquidity, lpPosition,
   postPythUpdate, simulateSettle, parseAccumulator, hermesUpdate,
   resolveName, isAddress, signMessage, keys: (id) => { const k = keys(id); return Object.fromEntries(Object.entries(k).map(([a, b]) => [a, String(b)])); },
   txUrl, addrUrl, normalizeError, clip,

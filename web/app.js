@@ -290,7 +290,7 @@ function chainBox(){const el=$('#chainBox'),m=mk(cur_id());if(!el||!m||!m.chain)
   if(!c.outcome&&closed&&c.rule.kind==='price')acts.push(`<button class="btn bi sm" data-act="csettle">Settle from Pyth</button>`);
   if(!c.outcome&&now>=c.endTs+7*86400)acts.push(`<button class="btn b2 sm" data-act="cexpire">Expire to default (${c.defaultYes?'YES':'NO'})</button>`);
   const win=S.claims.find(x=>x.id===m.id);if(win)acts.push(`<button class="btn by sm" data-act="cclaim" data-id="${m.id}">Claim ${usd(win.coins)}</button>`);
-  if(c.caller===me&&c.feeBalance>0)acts.push(`<button class="btn b2 sm" data-act="cfees" data-id="${m.id}">Claim fees · ${usd(c.feeBalance*.8)} to you</button>`);
+  if(!c.outcome&&!closed)acts.push(`<button class="btn b2 sm" data-act="blink" data-id="${m.chainId}" title="A link that lets people trade this market straight from a post on X">Copy Blink for X</button>`);if(c.caller===me&&c.feeBalance>0)acts.push(`<button class="btn b2 sm" data-act="cfees" data-id="${m.id}">Claim fees · ${usd(c.feeBalance*.8)} to you</button>`);
   el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b>On-chain status</b><span class="badge live">Solana devnet</span></div><p style="margin:8px 0 0;font-size:14.5px">${st}</p>
   ${c.rule.kind==='judge'?`<div style="margin-top:8px">${c.rule.judges.map((j,i)=>kvh('Judge '+(c.rule.count>1?i+1:'')+(j===me?' (you)':''),`<a class="lk" href="${MarkChain.addrUrl(j)}" target="_blank" rel="noopener">${short(j)}</a> · ${VL[c.votes[i]]}`)).join('')}</div>`:''}
   ${acts.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${acts.join('')}</div>`:''}
@@ -1052,6 +1052,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(a==='cgtpl'){const t=CG.tok[$('#coinPage')&&$('#coinPage').dataset.addr];if(!t)return;const x=cgTemplates(t).find(y=>y.k===b.dataset.k);const keep=CG.f&&CG.f.addr===t.addr?CG.f:{liq:'25',side:'yes',pos:'10'};CG.f={addr:t.addr,k:x.k,strike:x.strike,end:x.end,seed:x.seed,liq:keep.liq,side:keep.side,pos:keep.pos};haptic(8);cgRender(t);const fm=$('#cgform');if(fm)fm.scrollIntoView({behavior:'smooth',block:'nearest'})}
   else if(a==='cgside'){cgSync();CG.f.side=b.dataset.v;const t=CG.tok[CG.f.addr];if(t)cgForm(t)}
   else if(a==='cglaunch'){haptic(10);cgLaunch()}
+  else if(a==='blink'){const u='https://dial.to/?action=solana-action:'+encodeURIComponent(location.origin+'/api/actions?id='+b.dataset.id)+'&cluster=devnet';try{navigator.clipboard.writeText(u);toast('Blink link copied. Paste it in a post on X and people can buy YES or NO right there.','ok')}catch(_){prompt('Copy this Blink link',u)}}
   else if(a==='cgcopy'){try{navigator.clipboard.writeText(b.dataset.v);toast('Token address copied.','ok')}catch(_){}}});
 /* Home: trending coins under the board. */
 if(document.getElementById('homeCoins'))setTimeout(()=>cgLoadTrend(),900);
