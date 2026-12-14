@@ -80,7 +80,9 @@ export function safety(t) {
   else f.push(['ok', 'Nobody can freeze your coins.']);
   if (t.honeypot === true) f.push(['high', 'Flagged as a honeypot: people can buy but not sell.']);
   if (t.top10 !== null) {
-    if (t.top10 >= 60) f.push(['high', `The 10 biggest wallets hold ${Math.round(t.top10)}% of the supply. A few sellers can crash the price.`]);
+    // Top-10 counts exchange and pool wallets too, so a big established coin isn't "high risk" on this alone.
+    const young = (t.ageH !== null && t.ageH < 24 * 7) || (t.liq !== null && t.liq < 50000);
+    if (t.top10 >= 60) f.push([young ? 'high' : 'care', `The 10 biggest wallets hold ${Math.round(t.top10)}% of the supply${young ? '. A few sellers can crash the price.' : ' (this can include exchanges and pools).'}`]);
     else if (t.top10 >= 35) f.push(['care', `The 10 biggest wallets hold ${Math.round(t.top10)}% of the supply.`]);
     else f.push(['ok', `Ownership is spread out: the top 10 wallets hold ${Math.round(t.top10)}%.`]);
   }
