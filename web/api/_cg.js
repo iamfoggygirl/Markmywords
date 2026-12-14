@@ -17,6 +17,7 @@ export async function cg(path, params = {}) {
 }
 
 export const isMint = (s) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(s || ''));
+const unesc = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
 const addrOf = (id) => String(id || '').replace(/^solana_/, '');
 // Quote assets that are not "the coin" in a pool.
@@ -41,7 +42,7 @@ export async function search(query) {
     const liq = num(a.reserve_in_usd) || 0;
     const prev = seen.get(t.address);
     if (prev) { prev.liq += liq; continue; }
-    seen.set(t.address, { addr: t.address, sym: t.symbol, name: t.name, img: t.image_url && !/missing/.test(t.image_url) ? t.image_url : null,
+    seen.set(t.address, { addr: t.address, sym: unesc(t.symbol), name: unesc(t.name), img: t.image_url && !/missing/.test(t.image_url) ? t.image_url : null,
       price: tid === (rel.base_token && rel.base_token.data && rel.base_token.data.id) ? num(a.base_token_price_usd) : num(a.quote_token_price_usd), liq });
   }
   return [...seen.values()].sort((x, y) => y.liq - x.liq).slice(0, 8);
@@ -57,7 +58,7 @@ export async function trending() {
     const t = toks.get(tid);
     if (!t || QUOTES.has(t.address) || seen.has(t.address)) continue;
     seen.add(t.address);
-    out.push({ addr: t.address, sym: t.symbol, name: t.name, img: t.image_url && !/missing/.test(t.image_url) ? t.image_url : null,
+    out.push({ addr: t.address, sym: unesc(t.symbol), name: unesc(t.name), img: t.image_url && !/missing/.test(t.image_url) ? t.image_url : null,
       price: num(a.base_token_price_usd), chg24: num(a.price_change_percentage && a.price_change_percentage.h24),
       vol24: num(a.volume_usd && a.volume_usd.h24), liq: num(a.reserve_in_usd), created: a.pool_created_at || null });
     if (out.length >= 9) break;
@@ -113,7 +114,7 @@ export async function token(addr) {
   const first = created.length ? Math.min(...created) : null;
   const dist = (i.holders && i.holders.distribution_percentage) || {};
   const t = {
-    addr: a.address || addr, sym: a.symbol || '', name: a.name || '', img: i.image_url || a.image_url || null,
+    addr: a.address || addr, sym: unesc(a.symbol), name: unesc(a.name), img: i.image_url || a.image_url || null,
     price: num(a.price_usd), fdv: num(a.fdv_usd), mcap: num(a.market_cap_usd), vol24: num(a.volume_usd && a.volume_usd.h24),
     chg24: num(top.price_change_percentage && top.price_change_percentage.h24),
     liq: num(a.total_reserve_in_usd), pools: pools.length, created: first ? new Date(first).toISOString() : null,
